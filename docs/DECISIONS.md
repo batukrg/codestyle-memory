@@ -1,0 +1,117 @@
+# Kararlar
+
+Projede verilen önemli kararlar. Her kayıt: **Karar / Neden / Alternatifler**.
+
+---
+
+## 1. Lokal LLM yerine Claude Code skill + MCP
+
+**Karar:** Alışkanlık analizini ayrı bir lokal dil modeli değil, Claude Code'un kendisi bir skill
+(talimat dosyası) aracılığıyla yapar. Sonuçlar MCP sunucusu üzerinden geri sorgulanır.
+
+**Neden:** Kodu zaten yazan asistan, analizi de en iyi yapabilecek araçtır. Lokal LLM kurmak
+güçlü donanım, model indirme ve ayar gerektirir; analiz kalitesi de daha düşük olur. MCP, Claude Code
+ve Codex gibi farklı asistanların aynı alışkanlık hafızasını kullanabilmesini sağlayan açık bir
+standarttır.
+
+**Alternatifler:** Ollama ile lokal model (ağır, düşük kalite); sadece statik metrikler (stilin
+"neden"ini ve örnekleri yakalayamaz); bulut API'sine doğrudan istek atan ayrı bir servis (API anahtarı
+ve maliyet gerektirir).
+
+## 2. Qdrant çift mod: gömülü (varsayılan) + Docker
+
+**Karar:** `CODESTYLE_QDRANT_URL` boşsa Qdrant, `qdrant-client`'ın gömülü modunda `.qdrant_data/`
+klasörüne yazar. URL verilirse Docker'daki Qdrant sunucusuna bağlanır. Testler bellek içi (`:memory:`)
+modu kullanır.
+
+**Neden:** Geliştirme makinesinde Docker yok; proje kurulumsuz çalışabilmeli. Aynı kod, tek bir ayarla
+gerçek sunucuya da geçebiliyor; bu, ileride büyütme yolunu açık tutuyor.
+
+**Alternatifler:** Sadece Docker (kurulum yükü, demo riski); Chroma/FAISS gibi başka vektör
+veritabanları (Qdrant'ın filtreleme ve payload desteği bu iş için uygun, gömülü + sunucu modunu aynı
+API ile sunuyor).
+
+## 3. Embedding: fastembed + BAAI/bge-small-en-v1.5
+
+**Karar:** Habit kartları `fastembed` kütüphanesiyle, `BAAI/bge-small-en-v1.5` modeliyle vektöre
+çevrilir. Model adı config'den değiştirilebilir.
+
+**Neden:** Tamamen lokal çalışır, API anahtarı gerekmez. ONNX tabanlı olduğu için PyTorch gerektirmez,
+hafiftir. Model küçüktür (384 boyut, ~130 MB), kısa metinlerde arama kalitesi iyidir.
+
+**Alternatifler:** OpenAI/Voyage gibi API embedding'leri (anahtar ve maliyet); sentence-transformers
+(PyTorch bağımlılığı çok ağır); çok dilli modeller (daha büyük ve yavaş).
+
+## 4. Habit kartları İngilizce
+
+**Karar:** Kart içerikleri ve başlıkları İngilizce yazılır (`## Rule`, `## Example`,
+`## Counter-example`). Parser Türkçe başlıkları (`Kural`, `Örnek`, `Ters örnek`) de kabul eder.
+Kullanıcıyla yazışma Türkçe kalır.
+
+**Neden:** Seçilen embedding modeli sadece İngilizce eğitilmiştir; Türkçe metinlerde arama kalitesi
+düşer. Kod ve tanımlayıcılar zaten İngilizce olduğu için kartların da İngilizce olması tutarlıdır.
+
+**Alternatifler:** Türkçe kart + çok dilli model (daha büyük model, daha yavaş); karışık dil (arama
+tutarsızlaşır).
+
+## 5. Python 3.12 sabitlemesi
+
+**Karar:** `.python-version` dosyası 3.12'ye sabitlendi; `requires-python >=3.11`.
+
+**Neden:** Makinede 3.13 ve 3.14 vardı. fastembed'in bağlı olduğu onnxruntime için en yeni Python
+sürümlerinin paketleri gecikmeli çıkabiliyor. 3.12 kararlı ve tüm bağımlılıklar için destekli; uv bu
+sürümü otomatik indiriyor.
+
+**Alternatifler:** 3.14 (bağımlılık uyumsuzluğu riski); 3.11 (proje gereksinimi en az 3.11, ama 3.12
+daha güncel ve aynı derecede uyumlu).
+
+## 6. Ortam değişkenlerinde `CODESTYLE_` öneki
+
+**Karar:** Tüm ayarlar `CODESTYLE_` önekiyle okunur (`CODESTYLE_QDRANT_URL`,
+`CODESTYLE_EMBEDDING_MODEL` ...).
+
+**Neden:** `COLLECTION_NAME` gibi genel isimler başka araçların değişkenleriyle çakışabilir. Önek,
+ayarın bu projeye ait olduğunu açıkça gösterir.
+
+**Alternatifler:** Öneksiz isimler (çakışma riski).
+
+## 7. MCP SDK: `mcp>=2.0,<3`
+
+**Karar:** Resmi MCP Python SDK'nın 2.x sürümü kullanılır. Bu sürümde FastMCP'nin adı `MCPServer`
+oldu (`from mcp.server.mcpserver import MCPServer`). Üst sınır `<3` konuldu.
+
+**Neden:** Kurulumda güncel sürüm 2.x geldi; yeni projede güncel API'yi kullanmak bakım açısından
+doğru. Üst sınır, ileride gelecek kırıcı bir 3.0 sürümünün projeyi habersizce bozmasını engeller.
+
+**Alternatifler:** `mcp<2` ile eski FastMCP API'si (eskimiş, destek azalacak); üst sınırsız sürüm
+(kırıcı değişiklik riski).
+
+## 8. Frontmatter: PyYAML ile elle ayırma
+
+**Karar:** Kartın `---` ile ayrılmış YAML başlığı elle ayrılır ve `yaml.safe_load` ile okunur.
+
+**Neden:** İşlem birkaç satırlık koddur; `python-frontmatter` gibi ek bir kütüphane gereksiz bağımlılık
+olur. `safe_load` güvenlidir (YAML içinden kod çalıştırılamaz).
+
+**Alternatifler:** `python-frontmatter` kütüphanesi (ek bağımlılık, kazancı küçük).
+
+## 9. Qdrant point id: `uuid5(card.id)`
+
+**Karar:** Her kartın Qdrant'taki kimliği, kart id'sinden (`naming-001`) `uuid5` ile türetilir.
+
+**Neden:** Qdrant id olarak sadece tam sayı veya UUID kabul eder. `uuid5` deterministiktir: aynı kart
+id'si her zaman aynı UUID'yi verir, böylece aynı kart tekrar yüklendiğinde kopya oluşmaz, güncellenir.
+
+**Alternatifler:** Rastgele UUID (her yüklemede kopya oluşur); sıralı tam sayı (kart id'siyle bağı
+kaybolur, ayrıca eşleme tablosu gerekir).
+
+## 10. ruff'ta ANN ve D kuralları
+
+**Karar:** ruff lint ayarına `ANN` (type hint zorunlu) ve `D` (Google tarzı docstring zorunlu)
+kuralları eklendi; testler bu iki kuraldan muaf.
+
+**Neden:** Proje kuralı "her fonksiyonda type hint ve kısa docstring". Bunu elle kontrol etmek yerine
+araç otomatik denetler; eksik olan her yer `ruff check` ile yakalanır.
+
+**Alternatifler:** Sadece kod incelemesiyle kontrol (unutulabilir); mypy ile tam tip denetimi (ek
+bağımlılık ve ayar yükü, bu aşamada gerekli değil).

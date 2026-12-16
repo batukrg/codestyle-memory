@@ -1,0 +1,139 @@
+# Architecture
+
+Approved plan. Update this file whenever the plan changes.
+
+## Goal
+
+Learn a developer's coding habits and make AI-written code follow them. No local LLM:
+a Claude Code skill analyzes a repo and writes markdown **habit cards**; a Python `ast` analyzer
+provides objective metrics; cards are embedded with `fastembed` and stored in Qdrant; an MCP server
+lets Claude Code / Codex query habits before writing code.
+
+## Data flow
+
+```
+target repo --(analyze_metrics: ast)--> metrics JSON
+     \--(skill extract-coding-habits: Claude reads <=30 sampled files)--> habits/<repo>/*.md
+habits/*.md --(ingest_habits: parser -> HabitCard -> fastembed)--> Qdrant
+                                    (payload: id, category, confidence, source_repo, text)
+Claude Code --(skill write-in-my-style)--> search_habits / get_style_profile --> code in user's style
+```
+
+## Folder layout
+
+```
+codestyle-memory/
+  src/codestyle_memory/
+    config.py              # Settings (pydantic-settings, env prefix CODESTYLE_)
+    models.py              # Category, HabitCard
+    parser.py              # markdown + frontmatter reading/validation
+    metrics/base.py        # LanguageAnalyzer protocol + registry by file extension
+    metrics/python_metrics.py
+    embedding.py           # fastembed wrapper
+    store.py               # Qdrant operations
+    profile.py             # style profile summary (no LLM)
+    server.py              # MCP server (stdio)
+  .claude/skills/extract-coding-habits/SKILL.md
+  .claude/skills/write-in-my-style/SKILL.md
+  habits/                  # generated cards
+  tests/
+  docs/                    # ARCHITECTURE, PROGRESS, DECISIONS
+  docker-compose.yml, pyproject.toml, README.md, CLAUDE.md
+```
+
+## Habit card format
+
+Markdown file with YAML frontmatter. Content is **English** (embedding model is English-only).
+
+````markdown
+---
+id: naming-001
+category: naming        # naming | structure | error_handling | comments_docs | testing
+                        # | dependencies | formatting | patterns
+title: Short title
+confidence: 0.8         # 0.0-1.0; evidence < 3 -> low confidence (<= 0.4)
+evidence_count: 12      # how many places it was observed
+source_repo: my-repo
+---
+## Rule
+One clear sentence.
+## Example
+```python
+# code from the developer's repo
+```
+## Counter-example
+```python
+# how this developer does NOT write it
+```
+````
+
+Parser also accepts Turkish headings `Kural` / `Örnek` / `Ters örnek` (case-insensitive, optional
+trailing text such as "Example (from the developer's code)"). The whole card text is embedded.
+
+## Modules
+
+- **config.py** — `Settings`: `qdrant_url` (empty -> embedded mode), `qdrant_path` (`.qdrant_data`),
+  `collection_name` (`habits`), `embedding_model` (`BAAI/bge-small-en-v1.5`), `habits_dir` (`habits`);
+  `uses_server` property; cached `get_settings()`.
+- **models.py** — `Category` (StrEnum, 8 values); `HabitCard`: id (pattern `^[a-z_]+-\d{3}$`),
+  category, title, confidence 0..1, evidence_count >= 0, source_repo, rule, example,
+  counter_example, raw_text; `to_payload()`.
+- **parser.py** — `parse_card(text) -> HabitCard`; `load_cards(directory)` returns valid cards plus
+  `(path, error)` list so one bad card does not stop ingest. Frontmatter: manual `---` split +
+  `yaml.safe_load`. Sections via heading regex.
+- **metrics/** — `LanguageAnalyzer` protocol (`analyze(repo_path) -> RepoMetrics`), registry by
+  extension (only Python in v1). Python analyzer (`ast`): naming style ratios (snake/camel/Pascal/other
+  for functions, variables, classes), avg/max function length, type-hint ratio (params + returns),
+  docstring ratio (modules/classes/functions), import patterns (absolute vs relative, `from x import y`
+  vs `import x`, top libraries), try/except per KLOC + bare-except count, file count. Skips `.venv`,
+  `venv`, `node_modules`, `.git`, `build`, `dist`. Syntax errors counted, not fatal.
+- **embedding.py** — `Embedder` wrapping `fastembed.TextEmbedding`; lazy model load; `embed(texts)`;
+  `dim` property.
+- **store.py** — `HabitStore(client, embedder, collection)`: `ensure_collection`, `upsert(cards)`
+  (point id = `uuid5(NAMESPACE, card.id)` -> same id updates), `search(query, category, top_k)`,
+  `list(category)` (scroll), `delete(id)`, `get_all(repo)`; `from_settings()` picks URL or path.
+- **profile.py** — `build_style_profile(cards, repo)`: per category, top rules ranked by
+  confidence × evidence; markdown summary.
+- **server.py** — `MCPServer` (stdio); console script `codestyle-memory`.
+
+## MCP tools
+
+| Tool | Purpose |
+|------|---------|
+| `ingest_habits(directory)` | Read, validate, embed and upsert cards; same id updates |
+| `search_habits(query, category=None, top_k=5)` | Habits relevant to the code about to be written |
+| `get_style_profile(repo=None)` | Short per-category style summary from all cards |
+| `list_habits(category=None)` | List stored cards |
+| `delete_habit(id)` | Delete one card |
+| `analyze_metrics(repo_path)` | Static metrics as JSON |
+
+Register with Claude Code:
+`claude mcp add codestyle-memory -- uv --directory <path> run codestyle-memory`
+
+## Skills
+
+- **extract-coding-habits** — call `analyze_metrics`; sample <= 30 representative files from
+  different modules (largest, most imported, tests); write English cards per category into
+  `habits/<repo>/`; evidence < 3 -> confidence <= 0.4; call `ingest_habits`.
+- **write-in-my-style** — call `get_style_profile` and `search_habits` for the task; apply rules;
+  end the answer with a short "Applied rules: naming-001, ..." list.
+
+## Stages
+
+Stop after each stage: summary, how to test, commit message (EN + TR). Never commit.
+
+- **0** — Scaffold: git init, .gitignore, pyproject (uv, ruff, pytest), .python-version,
+  docker-compose, .env.example, config.py + tests, README stub.
+- **1** — `models.py`, `parser.py`, `tests/test_parser.py` + fixture cards (valid, missing field,
+  bad category, confidence out of range, Turkish-heading alias).
+- **2** — `embedding.py`, `store.py`, `tests/test_store.py` (`QdrantClient(":memory:")`, fake
+  deterministic embedder for fast tests, one `slow` test with the real model).
+- **3** — `metrics/`, `tests/test_python_metrics.py` with fixture repo under `tests/fixtures/`.
+- **4** — `profile.py`, `server.py`, `tests/test_server.py`; README: `claude mcp add ...`.
+- **5** — two SKILL.md files; example cards in `habits/example/`.
+- **6** — End-to-end demo on the user's own Python repo: extract + ingest habits; same task with and
+  without the skill; difference shown in README (mermaid diagram, setup, usage, demo scenario).
+
+## Verification (every stage)
+
+`uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest`.
