@@ -115,3 +115,35 @@ araç otomatik denetler; eksik olan her yer `ruff check` ile yakalanır.
 
 **Alternatifler:** Sadece kod incelemesiyle kontrol (unutulabilir); mypy ile tam tip denetimi (ek
 bağımlılık ve ayar yükü, bu aşamada gerekli değil).
+
+## 11. Kartta sadece `Rule` bölümü zorunlu
+
+**Karar:** `rule` zorunlu; `example` ve `counter_example` opsiyonel, yoksa boş metin olur.
+
+**Neden:** Bazı alışkanlıklar için anlamlı bir ters örnek bulunmayabilir (örneğin "satır uzunluğu en
+fazla 100"). Bu kartları reddetmek bilgi kaybı olur. Kuralın kendisi olmadan ise kart işe yaramaz.
+
+**Alternatifler:** Üç bölümü de zorunlu tutmak (geçerli ama kısa kartlar reddedilir); hiçbirini
+zorunlu tutmamak (içeriksiz kartlar Qdrant'a girer).
+
+## 12. Tekrarlanan kart id'si hata olarak raporlanır
+
+**Karar:** `load_cards` aynı id'yi ikinci kez gördüğünde o dosyayı yüklemez, hata listesine ilk
+tanımlandığı dosyayla birlikte ekler.
+
+**Neden:** Qdrant point id'si kart id'sinden türetildiği için (karar 9) aynı id'li iki kart birbirinin
+üzerine yazar; hangisinin kalacağı dosya sırasına bağlı olur ve kullanıcı bunu fark etmez.
+
+**Alternatifler:** Sonuncunun kazanması (sessiz veri kaybı); tüm yüklemeyi durdurmak (tek hata
+diğer kartları da engeller).
+
+## 13. "Az kanıt -> düşük güven" kuralı modelde zorlanmaz
+
+**Karar:** `evidence_count < 3` iken `confidence <= 0.4` olması `HabitCard` doğrulamasında değil,
+`extract-coding-habits` skill talimatında yer alır.
+
+**Neden:** Bu bir analiz yönergesidir; elle yazılmış veya düzenlenmiş bir kartı tamamen reddetmek
+fazla katı olur. Model sadece kesin geçersiz verileri (aralık dışı değer, bilinmeyen kategori) reddeder.
+
+**Alternatifler:** Pydantic doğrulayıcıyla zorlamak (kartlar reddedilir); confidence değerini
+otomatik düşürmek (kullanıcının yazdığı değer sessizce değişir).

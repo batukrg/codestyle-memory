@@ -15,7 +15,7 @@ lets Claude Code / Codex query habits before writing code.
 target repo --(analyze_metrics: ast)--> metrics JSON
      \--(skill extract-coding-habits: Claude reads <=30 sampled files)--> habits/<repo>/*.md
 habits/*.md --(ingest_habits: parser -> HabitCard -> fastembed)--> Qdrant
-                                    (payload: id, category, confidence, source_repo, text)
+                    (payload: id, category, title, confidence, evidence_count, source_repo, text)
 Claude Code --(skill write-in-my-style)--> search_habits / get_style_profile --> code in user's style
 ```
 
@@ -75,12 +75,15 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
 - **config.py** — `Settings`: `qdrant_url` (empty -> embedded mode), `qdrant_path` (`.qdrant_data`),
   `collection_name` (`habits`), `embedding_model` (`BAAI/bge-small-en-v1.5`), `habits_dir` (`habits`);
   `uses_server` property; cached `get_settings()`.
-- **models.py** — `Category` (StrEnum, 8 values); `HabitCard`: id (pattern `^[a-z_]+-\d{3}$`),
-  category, title, confidence 0..1, evidence_count >= 0, source_repo, rule, example,
-  counter_example, raw_text; `to_payload()`.
-- **parser.py** — `parse_card(text) -> HabitCard`; `load_cards(directory)` returns valid cards plus
-  `(path, error)` list so one bad card does not stop ingest. Frontmatter: manual `---` split +
-  `yaml.safe_load`. Sections via heading regex.
+- **models.py** — `Category` (StrEnum, 8 values); `HabitCard` (frozen): id (pattern
+  `^[a-z_]+-\d{3}$`), category, title, confidence 0..1, evidence_count >= 0, source_repo, rule
+  (required), example and counter_example (optional, default empty), raw_text; `to_payload()`.
+  The payload's `text` is `raw_text`, so a stored card can be re-parsed with `parse_card`.
+- **parser.py** — `parse_card(text) -> HabitCard` (raises `CardParseError`); `load_cards(directory)`
+  reads `*.md` recursively and returns valid cards plus `(path, error)` list so one bad card does not
+  stop ingest; a repeated id is reported as an error. Frontmatter: manual `---` split +
+  `yaml.safe_load`. Sections via `##` headings (ignored inside fenced code blocks); BOM and CRLF
+  are normalized.
 - **metrics/** — `LanguageAnalyzer` protocol (`analyze(repo_path) -> RepoMetrics`), registry by
   extension (only Python in v1). Python analyzer (`ast`): naming style ratios (snake/camel/Pascal/other
   for functions, variables, classes), avg/max function length, type-hint ratio (params + returns),

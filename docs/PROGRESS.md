@@ -1,7 +1,41 @@
 # İlerleme
 
-**Şu an: Aşama 0 tamamlandı — sıradaki iş: Aşama 1 (`models.py` HabitCard modeli, `parser.py`,
-`tests/test_parser.py` + fixture kartları).**
+**Şu an: Aşama 1 tamamlandı — sıradaki iş: Aşama 2 (`embedding.py`, `store.py`,
+`tests/test_store.py`: `QdrantClient(":memory:")`, sahte deterministik embedder, bir `slow` test).**
+
+---
+
+## Aşama 1 — HabitCard modeli ve parser (2026-12-16)
+
+**Yapılanlar**
+- `models.py`: `Category` (8 değerli StrEnum), `HabitCard` (frozen Pydantic modeli; id deseni
+  `^[a-z_]+-\d{3}$`, confidence 0..1, evidence_count >= 0, boş olmayan title/source_repo/rule),
+  `to_payload()` (id, category, title, confidence, evidence_count, source_repo, text).
+- `parser.py`: `parse_card(text)` (BOM ve CRLF temizliği, `---` frontmatter + `yaml.safe_load`,
+  `##` başlıklarına göre bölümler, kod bloğu içindeki `##` satırları başlık sayılmaz, İngilizce/Türkçe
+  başlıklar büyük-küçük harf duyarsız, Pydantic hataları tek satırlık okunur mesaja çevrilir);
+  `load_cards(directory)` (alt klasörler dahil `*.md`, geçerli kartlar + `(path, hata)` listesi,
+  tekrarlanan id hata olarak raporlanır, klasör yoksa `NotADirectoryError`). Hata sınıfı:
+  `CardParseError(ValueError)`.
+- Fixture kartları: `tests/fixtures/cards/` (geçerli, Türkçe başlıklı, eksik alan, hatalı kategori,
+  aralık dışı confidence).
+
+**Dosyalar**
+`src/codestyle_memory/models.py`, `src/codestyle_memory/parser.py`, `tests/test_parser.py`,
+`tests/fixtures/cards/*.md`
+
+**Test durumu**
+`uv run pytest` 35/35 geçti (31 yeni); `ruff check` ve `ruff format --check` temiz.
+
+**Plandan sapmalar**
+- `example` ve `counter_example` opsiyonel (varsayılan boş); sadece `rule` zorunlu.
+- Payload'a `title` ve `evidence_count` da eklendi (liste ve profil için gerekli).
+- `load_cards` tekrarlanan id'leri reddediyor (sessiz üzerine yazmayı önlemek için).
+- "evidence < 3 ise confidence <= 0.4" kuralı modelde zorlanmadı; skill talimatı olarak kalacak.
+
+**Commit önerisi**
+- EN: `feat: add HabitCard model and markdown card parser with tests`
+- TR: "feat: HabitCard modelini ve markdown kart parser'ını testleriyle ekle"
 
 ---
 
