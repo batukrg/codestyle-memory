@@ -1,0 +1,58 @@
+[project]
+name = "codestyle-memory"
+version = "0.1.0"
+description = "Learns a developer's coding habits and serves them to AI coding assistants over MCP."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastembed>=0.4",          # local embeddings, no API key
+    "mcp>=2.0",                # official MCP Python SDK (MCPServer, formerly FastMCP)
+    "pydantic>=2.7",           # data models and validation
+    "pydantic-settings>=2.3",  # typed config from env vars / .env
+    "pyyaml>=6.0",             # habit card frontmatter
+    "qdrant-client>=1.12",     # vector store (embedded or server mode)
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codestyle_memory"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "ANN",  # type hints required
+    "D",    # docstrings required
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: downloads/uses the real embedding model (deselect with '-m \"not slow\"')",
+]

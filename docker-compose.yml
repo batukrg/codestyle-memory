@@ -1,0 +1,16 @@
+# Optional: Qdrant server mode.
+# Start with `docker compose up -d`, then set CODESTYLE_QDRANT_URL=http://localhost:6333 in .env.
+# Without Docker the project uses Qdrant's embedded local mode instead.
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: codestyle-qdrant
+    ports:
+      - "6333:6333"   # REST API + dashboard (http://localhost:6333/dashboard)
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  qdrant_storage:
