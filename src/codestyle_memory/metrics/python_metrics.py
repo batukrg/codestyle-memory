@@ -1,7 +1,10 @@
-"""Style metrics for Python code, based on the standard `ast` module."""
+"""Style metrics for Python code, based on the standard `ast` and `tokenize` modules."""
 
 import ast
+import io
+import re
 import sys
+import tokenize
 import warnings
 from collections import Counter
 from collections.abc import Iterable, Sequence
@@ -18,10 +21,13 @@ from codestyle_memory.metrics.base import (
     Ratio,
     RepoMetrics,
     Scope,
+    StringMetrics,
     TypeHintMetrics,
 )
 
 _TOP_LIBRARIES = 10
+
+_STRING = re.compile(r"""[a-z]*('{3}|"{3}|'|")(.*)\1""", re.IGNORECASE | re.DOTALL)
 
 _Function = ast.FunctionDef | ast.AsyncFunctionDef
 _Import = ast.Import | ast.ImportFrom
@@ -39,6 +45,8 @@ class _Tally:
     imports: list[_Import] = field(default_factory=list)
     variable_names: list[str] = field(default_factory=list)
     libraries: Counter[str] = field(default_factory=Counter)
+    quotes: Counter[str] = field(default_factory=Counter)
+    formatting: Counter[str] = field(default_factory=Counter)
     try_count: int = 0
     bare_except_count: int = 0
 
@@ -57,12 +65,15 @@ class PythonAnalyzer:
             try:
                 source = path.read_bytes()
                 tree = _parse(source)
-            except (SyntaxError, ValueError, OSError):
+                quotes = _string_quotes(source)
+            except (SyntaxError, ValueError, OSError, tokenize.TokenError):
                 unparsed.append(path.relative_to(repo_path).as_posix())
                 continue
             tally.file_count += 1
             tally.code_lines += sum(1 for line in source.splitlines() if line.strip())
             _collect(tree, tally)
+            tally.quotes.update(quotes)
+            tally.formatting.update(_formatting_styles(tree))
             tally.libraries.update(
                 name
                 for name in _imported_modules(tree)
@@ -97,6 +108,57 @@ def _parse(source: bytes) -> ast.Module:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # e.g. invalid escape sequences in the analyzed code
         return ast.parse(source)
+
+
+def _string_quotes(source: bytes) -> list[str]:
+    """Return the delimiter of each string literal, which `ast` does not keep.
+
+    Left out are one-line literals that contain a quote character, because their content can
+    dictate the delimiter, and literals nested in an f-string. Before Python 3.12 an f-string is a
+    single token and its nested literals cannot be seen, so the result is the same on all versions.
+    """
+    delimiters: list[str] = []
+    depth = 0
+    literal = ""
+    for token in tokenize.tokenize(io.BytesIO(source).readline):
+        kind = tokenize.tok_name[token.type]
+        # Python 3.12 splits f-strings into parts, and Python 3.14 template strings as well.
+        if kind in {"FSTRING_START", "TSTRING_START"}:
+            depth += 1
+        if kind == "STRING" or depth:
+            literal += token.string
+        if kind in {"FSTRING_END", "TSTRING_END"}:
+            depth -= 1
+        if literal and not depth:
+            if match := _STRING.fullmatch(literal):
+                delimiter, content = match.groups()
+                if len(delimiter) == 3 or not ("'" in content or '"' in content):
+                    delimiters.append(delimiter)
+            literal = ""
+    return delimiters
+
+
+def _formatting_styles(tree: ast.Module) -> list[str]:
+    """Return how each formatted string literal is formatted.
+
+    A format string kept in a variable is not counted: `ast` cannot tell ``template % value`` from
+    arithmetic.
+    """
+    styles: list[str] = []
+    format_specs: set[ast.expr] = set()
+    for node in ast.walk(tree):  # visits a replacement field before its format specification
+        match node:
+            case ast.FormattedValue(format_spec=ast.JoinedStr() as spec):
+                format_specs.add(spec)
+            case ast.JoinedStr(values=values) if node not in format_specs:
+                # Without a replacement field nothing is formatted.
+                if any(isinstance(value, ast.FormattedValue) for value in values):
+                    styles.append("f_string")
+            case ast.BinOp(left=ast.Constant(value=str()), op=ast.Mod()):
+                styles.append("percent")
+            case ast.Call(func=ast.Attribute(value=ast.Constant(value=str()), attr="format")):
+                styles.append("format_call")
+    return styles
 
 
 def _collect(tree: ast.Module, tally: _Tally) -> None:
@@ -209,6 +271,13 @@ def _summarize(tally: _Tally, unparsed: list[str], scope: Scope) -> RepoMetrics:
             standard_library=_top_libraries(tally.libraries, standard=True),
             third_party=_top_libraries(tally.libraries, standard=False),
         ),
+        strings=StringMetrics(
+            double_quotes=_share(tally.quotes, '"', "'"),
+            triple_double_quotes=_share(tally.quotes, '"""', "'''"),
+            f_strings=_share(tally.formatting, "f_string", "percent", "format_call"),
+            percent_formatting=_share(tally.formatting, "percent", "f_string", "format_call"),
+            format_calls=_share(tally.formatting, "format_call", "f_string", "percent"),
+        ),
         error_handling=ErrorHandlingMetrics(
             try_count=tally.try_count,
             try_per_kloc=(
@@ -223,6 +292,11 @@ def _ratio(flags: Iterable[bool]) -> Ratio:
     """Count the true values."""
     values = list(flags)
     return Ratio(matched=sum(values), total=len(values))
+
+
+def _share(counts: Counter[str], item: str, *others: str) -> Ratio:
+    """Compare the count of one item with the count of it and its alternatives."""
+    return Ratio(matched=counts[item], total=sum(counts[name] for name in (item, *others)))
 
 
 def _docstring_ratio(nodes: Sequence[ast.Module | ast.ClassDef | _Function]) -> Ratio:

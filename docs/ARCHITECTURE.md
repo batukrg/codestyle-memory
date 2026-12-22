@@ -52,7 +52,7 @@ id: naming-001
 category: naming        # naming | structure | error_handling | comments_docs | testing
                         # | dependencies | formatting | patterns
 title: Short title
-confidence: 0.8         # followed / (followed + broken), max 0.9; evidence < 3 -> <= 0.4
+confidence: 0.6         # from the skill's table: adherence and evidence_count, max 0.9
 evidence_count: 12      # how many places it was observed
 source_repo: my-repo
 ---
@@ -68,6 +68,8 @@ One clear instruction. Enforced by <tool> <rule codes>.   (only if a linter chec
 ```
 ## Evidence
 - src/app/module.py:12
+- 12 of 14 functions
+- Exceptions: src/app/legacy.py:8, src/app/legacy.py:21
 ````
 
 The parser skips `Evidence` as a section, but it stays in the stored card text.
@@ -100,7 +102,9 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
   ratios (snake_case, single_word, camelCase, PascalCase, UPPER_CASE, other) for functions, variables
   (once per file; parameters and `self.x` included) and classes; avg/max function length; type-hint
   ratio (params, returns); docstring ratio (modules/classes/functions); import forms (`from` vs plain,
-  relative) and top standard/third-party libraries by file count; try blocks per 1000 non-blank lines
+  relative) and top standard/third-party libraries by file count; quote characters of string literals
+  (`tokenize`, because `ast` does not keep them; same result on Python 3.11 and 3.12+) and shares of
+  f-strings, `%` and `.format` on literals; try blocks per 1000 non-blank lines
   and bare-except count. Files that do not parse are listed in `unparsed_files`, not fatal.
 - **embedding.py** — `Embedder` wrapping `fastembed.TextEmbedding`; model loaded lazily, once per process; `embed(texts)` for
   cards, `embed_query(query)` for searches; `dim` (known without loading the model).
@@ -136,9 +140,12 @@ Register with Claude Code:
 ## Skills
 
 - **extract-coding-habits** — leave out fixtures, generated and copied code; call `analyze_metrics`
-  (`source` for all categories, `tests` only for `testing`); sample <= 30 representative files; write
-  English cards with real `path:line` evidence into `<habits_dir>/<source_repo>/`; name the linter
-  that enforces a rule; evidence < 3 -> confidence <= 0.4; verify the evidence; call `ingest_habits`.
+  (`source` for all categories, `tests` only for `testing`); sample <= 30 representative files; cover
+  the basic preferences (common ones too) and the choices within the standard library; write English
+  cards with real `path:line` evidence into `<habits_dir>/<source_repo>/`; name the linter that
+  enforces a rule; take the confidence from a table; look for counter-examples to every card and name
+  exceptions in the rule; verify the evidence; call `ingest_habits`. Cards of other repositories are
+  never read.
 - **write-in-my-style** — determine the `source_repo` (ask if unclear) and pass it as `repo` in every
   call to `get_style_profile` and `search_habits`; ignore cards that do not fit the task; the user's
   request beats project rules, which beat cards; end the answer with "Applied habits (<repo>): naming-001, ...".

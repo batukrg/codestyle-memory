@@ -80,6 +80,19 @@ class ImportMetrics(_Metrics):
     third_party: dict[str, int]
 
 
+class StringMetrics(_Metrics):
+    """Quote characters of string literals, and the ways values are put into strings."""
+
+    double_quotes: Ratio
+    """One-line literals in double quotes; those with a quote character inside are not counted."""
+    triple_double_quotes: Ratio
+    """Triple-quoted literals, docstrings included, that use double quotes."""
+    f_strings: Ratio
+    """Share of f-strings among all formatted literals; the next two share the same total."""
+    percent_formatting: Ratio
+    format_calls: Ratio
+
+
 class ErrorHandlingMetrics(_Metrics):
     """Use of try blocks; density is per 1000 non-blank lines."""
 
@@ -103,6 +116,7 @@ class RepoMetrics(_Metrics):
     type_hints: TypeHintMetrics
     docstrings: DocstringMetrics
     imports: ImportMetrics
+    strings: StringMetrics
     error_handling: ErrorHandlingMetrics
 
 

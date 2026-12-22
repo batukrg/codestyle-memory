@@ -1,12 +1,34 @@
 # İlerleme
 
-**Şu an: Aşama 6 sürüyor — ilk çıkarma deneyi (v1) bitti ve belgelendi (`docs/EVALUATION.md`).**
-Sıradaki iş: v1 bulgularına göre `extract-coding-habits` skill'inde nelerin değişeceğine karar vermek.
-Skill henüz değiştirilmedi.
+**Şu an: Aşama 6 sürüyor — alışkanlık çıkarmanın v2'si hazır, henüz çalıştırılmadı.**
+Sıradaki iş: temiz bir oturumda v2 ile kart çıkarmak ve cevap anahtarıyla puanlamak.
 
 ---
 
 ## Aşama 6 — Uçtan uca demo (sürüyor)
+
+**Yapılanlar: v2 hazırlığı (2026-12-22)**
+- `extract-coding-habits`: temel tercihler ve standart kütüphane seçimleri (karar 31), confidence tablosu
+  (karar 33), yüklemeden önce karşı örnek araması (karar 34), uydurma örnek kart ve başka repoların
+  kartlarını okumama (karar 35).
+- `analyze_metrics`: yeni `strings` bölümü; tırnak tipi `tokenize`, f-string / `%` / `.format` oranları
+  `ast` ile (karar 32).
+- `docs/EVALUATION.md`: v1 bulgusu ve v2 değişikliği tablosu. v1 sonuçları ve kartları değişmedi.
+
+**Dosyalar (v2)**
+`.claude/skills/extract-coding-habits/SKILL.md`, `src/codestyle_memory/metrics/{base,python_metrics}.py`,
+`src/codestyle_memory/server.py`, `tests/test_python_metrics.py`, `tests/test_skills.py`, `docs/*.md`
+
+**Test durumu (v2)**
+`uv run pytest` 172/172 geçti (`slow` dahil); `ruff check` ve `ruff format --check` temiz. Metrik testleri
+Python 3.11 ve 3.14'te de geçti (3.11'de yalnız 3.12 söz dizimi isteyen 1 test atlandı).
+Skill'in bir asistanı doğru yönlendirdiği denenmedi; yalnız kart biçimi ve tablo test edildi.
+
+**v2 çıkarmasından önce**
+- Claude Code oturumu yeniden başlatılmalı; açık MCP sunucusu `strings` bölümünü döndürmez.
+- v1 kartları `habits/` ve veritabanında duruyor. Skill başka repoların kartlarını okumaz, ama v2 kartları
+  aynı klasöre yazılırsa v1 kanıtının üzerine yazılır: `CODESTYLE_HABITS_DIR` ve `CODESTYLE_QDRANT_PATH`
+  ile ayrı klasör kullanılmalı. Oturum `docs/EVALUATION.md`'yi de görmemeli.
 
 **Yapılanlar: v1 çıkarma deneyi (2026-12-22)**
 - İki sentetik projeden 25'er kart çıkarıldı ve repo dışındaki cevap anahtarıyla puanlandı:
@@ -21,31 +43,30 @@ Skill henüz değiştirilmedi.
 - `pyproject.toml`: `habits/` ruff dışında bırakıldı. `ruff format` markdown içindeki kodu da biçimlendiriyor;
   13 kartın alıntılarını (ör. tek tırnakları) değiştirecekti.
 
-**Dosyalar**
+**Dosyalar (v1)**
 `docs/EVALUATION.md`, `docs/PROGRESS.md`, `pyproject.toml`, `habits/project-a/*.md`, `habits/project-b/*.md`.
 Repo dışında: `C:\SchoolProjects\codestyle-demo\` (projeler), `C:\SchoolProjects\codestyle-answer-key\`
 (cevap anahtarı ve ayrıntılı sonuçlar; repoya kopyalanmaz).
 
-**Test durumu**
+**Test durumu (v1)**
 Bu adımda kod değişmedi. `uv run pytest -m "not slow"` 142/142 geçti (2 `slow` test çalıştırılmadı);
 `ruff check` ve `ruff format --check` temiz. 50 kartın hepsi parser ile hatasız okundu.
 
 **Bilinen sınırlar**
-- Skill'deki örnek kart A5'in sonucuna sızmış olabilir.
-- Skill "olağan" alışkanlıkları (snake_case, çift tırnak) ve standart araçlar arasındaki seçimi (`pathlib`,
-  `os.path`) yazmıyor.
 - v1 kartları ve EVALUATION.md repodayken aynı projelerle yapılacak yeni çıkarma temiz olmaz; oturum
   bunları görmemeli.
+- `strings` yalnız metin sabitlerini görür; değişkende tutulan biçim metinleri sayılmaz.
+- Confidence tablosunun eşikleri deneyle bulunmadı.
 
 **Kalanlar**
-- Skill'in düzeltilmesi ve yeniden ölçülmesi.
+- v2 ile çıkarma ve yeniden ölçme.
 - Küçük bir açık kaynak projeyle deneme (karar 26).
 - Aynı görevin `write-in-my-style` ile ve onsuz yapılıp karşılaştırılması.
 - README: diyagram, kullanım, demo senaryosu.
 
 **Commit önerisi**
-- EN: `docs: add v1 habit extraction evaluation with project-a and project-b cards`
-- TR: "docs: v1 alışkanlık çıkarma değerlendirmesini project-a ve project-b kartlarıyla ekle"
+- EN: `feat: prepare v2 habit extraction with string metrics, confidence table and counter-example search`
+- TR: "feat: metin metrikleri, confidence tablosu ve karşı örnek aramasıyla alışkanlık çıkarmanın v2'sini hazırla"
 
 ---
 

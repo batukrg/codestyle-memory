@@ -1,9 +1,10 @@
+import sys
 from pathlib import Path
 
 import pytest
 
 from codestyle_memory.metrics import analyze_repo
-from codestyle_memory.metrics.base import RepoMetrics
+from codestyle_memory.metrics.base import Ratio, RepoMetrics
 from codestyle_memory.metrics.python_metrics import naming_style
 
 SAMPLE_REPO = Path(__file__).parent / "fixtures" / "sample_repo"
@@ -147,6 +148,92 @@ def test_try_density_ignores_blank_lines(tmp_path):
 
     assert metrics.code_lines == 4
     assert metrics.error_handling.try_per_kloc == 250.0
+
+
+# --- strings -----------------------------------------------------------------
+
+
+def counts(ratio: Ratio) -> tuple[int, int]:
+    return ratio.matched, ratio.total
+
+
+@pytest.mark.parametrize(
+    ("source", "double"),
+    [
+        ('x = "a"\n', (1, 1)),
+        ("x = 'a'\n", (0, 1)),
+        ("x = rb'a' + b\"b\" + b''\n", (1, 3)),
+        ("x = 'a' \"b\"\n", (1, 2)),  # every part of a joined literal is a choice
+        ('x = \'say "hi"\' + "it\'s"\n', (0, 0)),  # the content decides, not the developer
+        ('"""Doc."""\n', (0, 0)),
+        ('# don\'t count "comments"\n', (0, 0)),
+    ],
+)
+def test_quotes_of_one_line_strings(tmp_path, source, double):
+    assert counts(analyze_source(tmp_path, source).strings.double_quotes) == double
+
+
+def test_triple_quotes_are_counted_separately(tmp_path):
+    source = '"""It\'s a doc."""\nx = \'\'\'a\nb\'\'\'\ny = f"""{x}"""\n'
+
+    strings = analyze_source(tmp_path, source).strings
+
+    assert counts(strings.triple_double_quotes) == (2, 3)
+    assert strings.double_quotes.total == 0
+
+
+@pytest.mark.parametrize(
+    ("source", "double"),
+    [
+        ('x = f"a{b}c"\n', (1, 1)),
+        ("x = Rf'a{b:>{width}}'\n", (0, 1)),
+        ("x = f'{{}}' + 'a'\n", (0, 2)),
+        # Python 3.11 reports an f-string as one token, 3.12 splits it into parts.
+        ("x = f\"{a['b']}\"\n", (0, 0)),
+        ("x = f\"{f'{a}'}\" + 'b'\n", (0, 1)),
+        ('x = f"it\'s {a}"\n', (0, 0)),
+    ],
+)
+def test_f_string_quotes_are_the_same_on_every_python_version(tmp_path, source, double):
+    assert counts(analyze_source(tmp_path, source).strings.double_quotes) == double
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12), reason="a syntax error before Python 3.12")
+def test_f_string_that_reuses_its_own_quotes(tmp_path):
+    metrics = analyze_source(tmp_path, 'x = f"{a["b"]}" + "c"\n')
+
+    assert counts(metrics.strings.double_quotes) == (1, 1)
+
+
+def test_quotes_in_a_file_with_an_encoding_comment(tmp_path):
+    (tmp_path / "module.py").write_bytes("# coding: latin-1\nx = 'é'\n".encode("latin-1"))
+
+    [metrics] = analyze_repo(tmp_path)
+
+    assert counts(metrics.strings.double_quotes) == (0, 1)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("f'{a}'", (1, 0, 0)),
+        ("f'{a}' f'{b}'", (1, 0, 0)),
+        ("f'{a:>{width}}'", (1, 0, 0)),  # the format specification is not a second f-string
+        ("f'plain'", (0, 0, 0)),
+        ("'%s' % a", (0, 1, 0)),
+        ("'{}'.format(a)", (0, 0, 1)),
+        ("f'{a}' + '%s, %s' % (a, b) + '{}'.format(a)", (1, 1, 1)),
+        ("b'%d' % a", (0, 0, 0)),  # bytes have no other way of formatting
+        ("a % b", (0, 0, 0)),
+        ("a.format(b)", (0, 0, 0)),
+    ],
+)
+def test_string_formatting(tmp_path, source, expected):
+    strings = analyze_source(tmp_path, f"x = {source}\n").strings
+    ratios = (strings.f_strings, strings.percent_formatting, strings.format_calls)
+
+    assert tuple(ratio.matched for ratio in ratios) == expected
+    assert {ratio.total for ratio in ratios} == {sum(expected)}
 
 
 # --- source and test code, exclude patterns ----------------------------------

@@ -144,6 +144,8 @@ diğer kartları da engeller).
 
 ## 13. "Az kanıt -> düşük güven" kuralı modelde zorlanmaz
 
+*Kuralın kendisi karar 33'teki tabloyla değişti; modelde zorlanmaması geçerlidir.*
+
 **Karar:** `evidence_count < 3` iken `confidence <= 0.4` olması `HabitCard` doğrulamasında değil,
 `extract-coding-habits` skill talimatında yer alır.
 
@@ -365,3 +367,67 @@ içindedir ve bir test bu örneği gerçek parser ile okur.
 gerçek alışkanlık gibi veritabanına girerdi.
 
 **Alternatifler:** Yüklemede `example` klasörünü atlamak (özel durum kodu).
+
+## 31. Yaygın tercihler ve standart kütüphane seçimleri de kart olur
+
+**Karar:** Skill, dilde herkesin yaptığı şeyleri artık atlamaz. İsimlendirme, tırnak, type hint gibi temel
+tercihler kısa kartlarla yazılır ve 10-20 kartlık hedefe sayılmaz. Standart kütüphane için araç adı değil
+iş listesi (dosya yolu, tarih, metin, veri yapısı...) verilir; skill her işte hangi seçeneğin
+kullanıldığını arar.
+
+**Neden:** v1'de "olağan" görünen tercihler eksik kaldı. Kartı okuyan asistan, yazılmayan bir tercihi
+bilemez. İş listesi geneldir; belirli araç adları vermek skill'i ölçülen projelere göre ayarlamak olurdu.
+
+**Alternatifler:** Yalnız sıra dışı alışkanlıklar (v1; temel kurallar kayboluyor); her iş için hazır araç
+listesi (dile bağlı, cevabı önceden söyler).
+
+## 32. Tırnaklar `tokenize` ile ölçülür, içinde tırnak olan metinler sayılmaz
+
+**Karar:** Tek satırlık ve üçlü tırnaklar ayrı oranlardır. İçinde tırnak karakteri geçen tek satırlık
+metinler ve f-string içindeki iç metinler sayılmaz. Biçimlendirme (f-string, `%`, `.format`) `ast` ile
+ve yalnız metin sabitleri üzerinde ölçülür; değişken içermeyen f-string biçimlendirme sayılmaz.
+
+**Neden:** `ast` tırnağı saklamaz. İçinde tırnak olan metinde dış tırnağı içerik belirleyebilir, tercih göstermez.
+Python 3.11 f-string'i tek token, 3.12 ise parçalar hâlinde verir; parçalar birleştirilip iç metinler
+atlandığı için sonuç iki sürümde aynıdır. `şablon % değer` ifadesinin metin mi matematik mi olduğu
+`ast`'tan anlaşılamaz.
+
+**Alternatifler:** İç metinleri de saymak (sonuç Python sürümüne göre değişir); düzenli ifadeyle kaynak
+taramak (yorumlarda ve iç içe metinlerde yanılır).
+
+## 33. Confidence, uyum ve örnek sayısına bağlı bir tablodan okunur
+
+**Karar:** Skill'de satırları örnek sayısı (1-2, 3-5, 6-14, 15+), sütunları uyum (istisnasız, en az %80,
+%60-79) olan bir tablo var. 0,9 yalnız 15 veya daha çok örnekte ve istisna yoksa verilir. Bir test tablonun
+tutarlılığını ve örnek kartın tabloya uyduğunu denetler.
+
+**Neden:** v1'de değer yalnız uyum oranıydı; 4-5 örnekli kartlar da 0,9 alıyordu. Tablo elle kolayca
+uygulanır ve denetlenir. Eşikler deneyle bulunmadı, makul başlangıç değerleridir.
+
+**Alternatifler:** Wilson alt sınırı gibi bir formül (daha ilkeli, ama elle denetlenmesi zor); değeri
+kodda hesaplamak (karta uymayan yer sayısı alanı gerekir).
+
+## 34. Kart yüklenmeden önce karşı örnek aranır
+
+**Karar:** Her kart için kuralı bozan kod, okunan dosyalarla sınırlı kalmadan aranır. İstisna `Rule`
+bölümünde belirtilir; "always/never" gibi kesin sözler yalnız bütün ilgili yerler kontrol edilip istisna
+bulunmadıysa kullanılır. `Evidence` bölümüne neyin arandığı yazılır.
+
+**Neden:** v1'deki üç gerçek çıkarım hatası, görülmemiş karşı örnek ve aşırı genellemeydi. Arama sonucu
+kuralı gösterir, `Evidence` bölümünü göstermez; istisna yalnız orada kalırsa kod yazan asistan göremez.
+
+**Alternatifler:** İstisnası olan kartları atmak (çoğunluk alışkanlıkları kaybolur).
+
+## 35. Çıkarma önceki kartlardan ve örnek karttan etkilenmemeli
+
+**Karar:** Örnek kart uydurma bir kuraldır (gelgit modüllerinde ay evresi) ve skill bunu açıkça söyler.
+Çıkarma sırasında başka repoların kartları okunmaz, kart araçlarıyla da sorgulanmaz. Aynı reponun eski
+kartlarının yalnız kanıt yollarına bakılır; içerikleri yeni taslaklar yazıldıktan sonra okunur.
+
+**Neden:** v1'de gerçekçi örnek kart bir projenin kartına neredeyse aynen benzedi; kuralın koddan mı
+örnekten mi geldiği anlaşılamadı. Eski kartlar da aynı biçimde yönlendirir. Kanıt yolları, aynı adlı
+başka bir repoyu ayırt etmeye yeter.
+
+**Sınır:** Bu bir talimattır; dosya erişimi teknik olarak engellenmez.
+
+**Alternatifler:** Örneği kaldırmak (kart biçimi belirsizleşir ve parser testi yapılamaz).

@@ -46,3 +46,35 @@ def test_every_category_is_explained():
     text = read_skill("extract-coding-habits")
 
     assert all(f"`{category}`" in text for category in Category)
+
+
+def read_card_template():
+    text = read_skill("extract-coding-habits")
+    return parse_card(re.search(r"^````markdown\n(.*?)^````$", text, re.DOTALL | re.MULTILINE)[1])
+
+
+def read_confidence_table():
+    """Return the confidences by lowest evidence count, columns from high to low adherence."""
+    text = read_skill("extract-coding-habits")
+    rows = re.findall(r"^\| (\d+)\S* \|(.*)\|$", text, re.MULTILINE)
+    return {int(count): [float(cell) for cell in cells.split("|")] for count, cells in rows}
+
+
+def test_confidence_needs_both_adherence_and_evidence():
+    table = read_confidence_table()
+
+    assert list(table) == [1, 3, 6, 15]
+    assert all(row == sorted(row, reverse=True) for row in table.values())
+    assert all(list(column) == sorted(column) for column in zip(*table.values(), strict=True))
+    assert max(table[1]) <= 0.4
+    assert max(table[3]) < 0.9
+
+
+def test_card_template_follows_the_confidence_table():
+    card = read_card_template()
+    followed, total = map(int, re.search(r"(\d+) of (\d+)", card.raw_text).groups())
+    table = read_confidence_table()
+    row = table[max(count for count in table if count <= card.evidence_count)]
+
+    assert followed == card.evidence_count
+    assert card.confidence == row[0 if followed == total else 1 if followed / total >= 0.8 else 2]

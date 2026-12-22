@@ -210,8 +210,9 @@ def analyze_metrics(
 
     Call this first when learning habits from a repository, and use the numbers as evidence for
     habit cards. Returns one entry per language (currently only Python) and scope with naming
-    styles, function lengths, type hints, docstrings, imports and error handling. The scope is
-    `source` or `tests`: use `source` for the general style and `tests` only for testing habits.
+    styles, function lengths, type hints, docstrings, imports, quotes, string formatting and error
+    handling. The scope is `source` or `tests`: use `source` for the general style and `tests` only
+    for testing habits.
     An empty list means there are no supported files. It neither reads nor changes stored habits.
     """
     try:

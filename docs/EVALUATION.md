@@ -150,3 +150,22 @@ return ve dataclass'ı örnek veriyor.
   belge de anahtardaki bazı kuralları anlatıyor. Ayrıca v1 sonuçlarına göre düzeltilen bir skill'in aynı
   projelerde iyileşmesi, genel olarak iyileştiğini göstermez. Sonraki ölçümde çıkarma oturumu bu
   belgeyi ve v1 kartlarını görmemeli, mümkünse yeni projeler de kullanılmalıdır.
+
+## v2 hazırlığı
+
+v1 bulgularına göre skill ve `analyze_metrics` değiştirildi (2026-12-22). **v2 ile henüz kart
+çıkarılmadı; aşağıdakilerin sonucu iyileştirdiği ölçülmedi.** Yukarıdaki skill açıklamaları v1'e
+(`cde8808`) aittir.
+
+| v1 bulgusu | v2'deki değişiklik | Karar |
+|---|---|---|
+| "Olağan" tercihler yazılmıyor, kart sınırı onları dışarıda bırakıyor | Temel tercihler önce, kısa kartlarla ve sınıra sayılmadan yazılır | 31 |
+| Standart araçlar arasındaki seçim sorulmuyor | İş listesi üzerinden her işte seçilen yol aranır | 31 |
+| Tırnak ve metin biçimlendirme ölçülmüyor | `analyze_metrics` sonucuna `strings` eklendi | 32 |
+| Güven değeri hataları ayırt etmiyor | Uyum ve örnek sayısına bağlı tablo | 33 |
+| Görülmemiş karşı örnek, aşırı genelleme | Yüklemeden önce karşı örnek araması; istisna kuralda | 34 |
+| Örnek kart sızıntısı | Uydurma örnek kart | 35 |
+| Eski kartlar çıkarımı etkileyebilir | Başka repoların kartları okunmaz | 35 |
+
+Değişiklikler genel tutuldu ve hazırlanırken cevap anahtarı açılmadı. Ancak bu belgedeki v1 bulguları
+biliniyordu; bu yüzden aynı projelerde görülecek bir iyileşme tek başına kanıt sayılmaz.
