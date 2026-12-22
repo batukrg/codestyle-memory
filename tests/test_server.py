@@ -22,6 +22,7 @@ TOOL_NAMES = {
     "list_habits",
     "delete_habit",
     "analyze_metrics",
+    "get_habits_dir",
 }
 
 
@@ -123,6 +124,22 @@ def test_analyze_metrics_returns_one_entry_per_language():
 
     assert metrics["language"] == "python"
     assert metrics["type_hints"]["parameters"]["ratio"] is not None
+
+
+def test_analyze_metrics_accepts_exclude_patterns():
+    [metrics] = value(
+        call("analyze_metrics", repo_path=str(SAMPLE_REPO), exclude=["legacy.py", "broken.py"])
+    )
+
+    assert (metrics["scope"], metrics["file_count"]) == ("source", 2)
+    assert metrics["unparsed_files"] == []
+
+
+def test_habits_dir_is_absolute_even_when_configured_as_relative(settings, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    settings.habits_dir = Path("habits")
+
+    assert value(call("get_habits_dir")) == str(tmp_path / "habits")
 
 
 def test_parallel_calls_share_the_embedded_database(settings):

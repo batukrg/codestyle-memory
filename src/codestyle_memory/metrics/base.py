@@ -2,12 +2,16 @@
 
 import os
 from collections.abc import Collection, Sequence
+from fnmatch import fnmatchcase
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, computed_field
 
 _SKIPPED_DIRS = {"venv", "node_modules", "build", "dist"}
+_TEST_DIRS = {"test", "tests"}
+
+Scope = Literal["source", "tests"]
 
 
 class _Metrics(BaseModel):
@@ -85,9 +89,10 @@ class ErrorHandlingMetrics(_Metrics):
 
 
 class RepoMetrics(_Metrics):
-    """All metrics of one language in a repository."""
+    """All metrics of one language in a repository, for either its source or its test code."""
 
     language: str
+    scope: Scope
     file_count: int
     """Files measured; those in ``unparsed_files`` are not included."""
     unparsed_files: list[str]
@@ -104,22 +109,76 @@ class RepoMetrics(_Metrics):
 class LanguageAnalyzer(Protocol):
     """Measures the source files of one language."""
 
-    def analyze(self, repo_path: Path, files: Sequence[Path]) -> RepoMetrics:
-        """Return the combined metrics of ``files``, which all lie under ``repo_path``."""
+    def analyze(
+        self, repo_path: Path, files: Sequence[Path], *, scope: Scope, repo_files: Sequence[Path]
+    ) -> RepoMetrics:
+        """Return the combined metrics of ``files``, which all lie under ``repo_path``.
+
+        Args:
+            repo_path: Root folder of the repository.
+            files: The files to measure.
+            scope: Whether ``files`` are source or test code.
+            repo_files: All files of the language, needed to tell the repository's own modules
+                from installed libraries.
+        """
         ...
 
 
-def find_source_files(repo_path: Path, extensions: Collection[str]) -> list[Path]:
+def find_code_files(
+    repo_path: Path, extensions: Collection[str], exclude: Sequence[str] = ()
+) -> list[Path]:
     """Return files with the given extensions, sorted by path.
 
-    Hidden folders, build output, installed dependencies and virtual environments are skipped.
+    Hidden folders, build output, installed dependencies and virtual environments are skipped,
+    and so is everything that matches an ``exclude`` pattern. A pattern without a slash is compared
+    with the name of every file and folder (``migrations``, ``*_pb2.py``); one with a slash is
+    compared with the path from the repository root (``tests/fixtures``). Wildcards are those of
+    `fnmatch`, so ``*`` also matches slashes.
     """
+    patterns = [_normalize(pattern) for pattern in exclude]
     found: list[Path] = []
     for folder, subfolders, file_names in os.walk(repo_path):
         # Editing the list in place keeps os.walk out of the removed folders.
-        subfolders[:] = [name for name in subfolders if not _is_skipped(Path(folder, name))]
-        found.extend(Path(folder, name) for name in file_names if Path(name).suffix in extensions)
+        subfolders[:] = [
+            name
+            for name in subfolders
+            if not _is_skipped(path := Path(folder, name))
+            and not _is_excluded(path.relative_to(repo_path), patterns)
+        ]
+        found.extend(
+            path
+            for name in file_names
+            if (path := Path(folder, name)).suffix in extensions
+            and not _is_excluded(path.relative_to(repo_path), patterns)
+        )
     return sorted(found)
+
+
+def is_test_file(path: Path) -> bool:
+    """Tell whether a file is test code, from its path relative to the repository root."""
+    return (
+        not _TEST_DIRS.isdisjoint(path.parent.parts)
+        or path.stem in {"conftest", "tests"}
+        or path.stem.startswith("test_")
+        or path.stem.endswith("_test")
+    )
+
+
+def _normalize(pattern: str) -> str:
+    """Bring an exclude pattern to the form used by `_is_excluded`."""
+    return pattern.replace("\\", "/").removeprefix("./").rstrip("/")
+
+
+def _is_excluded(path: Path, patterns: Sequence[str]) -> bool:
+    """Tell whether a path relative to the repository root matches one of the patterns."""
+    relative = path.as_posix()
+    return any(
+        # The second form lets a leading "**/" match at the root as well.
+        fnmatchcase(relative, pattern) or fnmatchcase(f"/{relative}", pattern)
+        if "/" in pattern
+        else fnmatchcase(path.name, pattern)
+        for pattern in patterns
+    )
 
 
 def _is_skipped(folder: Path) -> bool:

@@ -17,6 +17,7 @@ from codestyle_memory.metrics.base import (
     NamingStats,
     Ratio,
     RepoMetrics,
+    Scope,
     TypeHintMetrics,
 )
 
@@ -28,7 +29,7 @@ _Import = ast.Import | ast.ImportFrom
 
 @dataclass
 class _Tally:
-    """Everything collected from the files of one repository."""
+    """Everything collected from the measured files."""
 
     file_count: int = 0
     code_lines: int = 0
@@ -45,11 +46,13 @@ class _Tally:
 class PythonAnalyzer:
     """Measures ``.py`` files."""
 
-    def analyze(self, repo_path: Path, files: Sequence[Path]) -> RepoMetrics:
+    def analyze(
+        self, repo_path: Path, files: Sequence[Path], *, scope: Scope, repo_files: Sequence[Path]
+    ) -> RepoMetrics:
         """Return the combined metrics of ``files``; files that do not parse are only listed."""
         tally = _Tally()
         unparsed: list[str] = []
-        own_modules = _own_modules(repo_path, files)
+        own_modules = _own_modules(repo_path, repo_files)
         for path in files:
             try:
                 source = path.read_bytes()
@@ -65,7 +68,7 @@ class PythonAnalyzer:
                 for name in _imported_modules(tree)
                 if name not in own_modules and not _is_neighbour(name, path)
             )
-        return _summarize(tally, unparsed)
+        return _summarize(tally, unparsed, scope)
 
 
 def naming_style(name: str) -> str | None:
@@ -169,12 +172,13 @@ def _is_neighbour(module: str, importer: Path) -> bool:
     return (folder / f"{module}.py").exists() or (folder / module).is_dir()
 
 
-def _summarize(tally: _Tally, unparsed: list[str]) -> RepoMetrics:
+def _summarize(tally: _Tally, unparsed: list[str], scope: Scope) -> RepoMetrics:
     """Turn the collected nodes and counts into metrics."""
     lengths = [node.end_lineno - node.lineno + 1 for node in tally.functions]
     parameters = [arg for node in tally.functions for arg in _parameters(node)]
     return RepoMetrics(
         language="python",
+        scope=scope,
         file_count=tally.file_count,
         unparsed_files=unparsed,
         code_lines=tally.code_lines,

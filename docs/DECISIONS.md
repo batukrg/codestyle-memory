@@ -309,3 +309,59 @@ kodda da çalıştığını gösterir.
 
 **Alternatifler:** Kullanıcının kendi reposu (önceki plan; doğru cevap listesi olmadığı için ölçülemez);
 yalnızca sentetik projeler (gerçek koda genellenebilirliği göstermez).
+
+## 27. Kaynak ve test kodu ayrı ölçülür; `exclude` isteğe bağlıdır
+
+**Karar:** `analyze_repo` her dil için `source` ve `tests` olmak üzere en fazla iki sonuç döndürür
+(`scope` alanı). Test kodu yola bakılarak ayrılır: repo kökünün altındaki `test`/`tests` klasörleri ile
+`test_*`, `*_test`, `tests` ve `conftest` adlı dosyalar. `exclude` kalıbında `/` yoksa her derinlikteki
+dosya ve klasör adıyla, varsa repo kökünden başlayan yolla karşılaştırılır.
+
+**Neden:** Testler genelde daha gevşek kurallarla yazılır. Bu repoda parametrelerin type hint oranı
+birlikte ölçülünce %43 çıkıyordu; ayrı ölçülünce kaynak kodda %100, testlerde %9 olduğu görülüyor.
+Fixture'lar kendiliğinden atlanmaz, `tests` tarafında kalır: `fixtures` adlı bir klasörde geliştiricinin
+kendi kodu da olabilir, buna skill karar verir. Hariç tutulan dosyalar hiç yokmuş gibi davranılır;
+kopyalanmış bir kütüphane böylece "kendi modülü" sayılmaz.
+
+**Alternatifler:** Testleri tamamen atlamak (testing kartları için veri kalmaz); tek sonuç içinde iç içe
+iki alan (her tüketici için daha derin yapı, kazancı yok); `.gitignore` sözdiziminin tamamı (ek bağımlılık).
+
+## 28. Kartlar codestyle-memory'nin habits klasöründe toplanır
+
+**Karar:** Hangi repo analiz edilirse edilsin kartlar `<habits_dir>/<source_repo>/` altına yazılır;
+`source_repo`, reponun kök klasör adıdır. Skill bu klasörün yolunu yeni, salt okunur
+`get_habits_dir` aracından öğrenir.
+
+**Neden:** Skill başka projelerde de çalışır ve codestyle-memory'nin nerede kurulu olduğunu bilemez.
+Kartlar geliştiriciye aittir; analiz edilen repoyu değiştirmemeli, tek yerden yeniden yüklenebilmelidir.
+Klasör adını iki skill de aynı yöntemle bulabildiği için repo filtresi tutarlı çalışır.
+
+**Sınır:** Aynı klasör adına sahip iki repo çakışır; skill kart kanıtlarının repoda bulunup bulunmadığına
+bakar ve gerekirse kullanıcıya sorar. Kartlar kod parçası içerir ve `habits/` git tarafından izlenir;
+özel repolar için `CODESTYLE_HABITS_DIR` repo dışına yönlendirilmelidir.
+
+**Alternatifler:** Kartları analiz edilen repoya yazmak (başkasının reposunu kirletir, kartlar dağılır);
+yolu skill dosyasına yazmak (başka makinede bozulur); `source_repo` için git remote adı (her reponun
+remote'u yok).
+
+## 29. Linter bilgisi `Rule`, kanıtlar `Evidence` bölümünde
+
+**Karar:** Linter'ın zorladığı kurallarda `Rule` bölümüne "Enforced by ruff ANN" gibi bir cümle eklenir.
+Kanıtlar kartın sonundaki `## Evidence` bölümünde `dosya:satır` olarak listelenir. Kart modeli değişmedi.
+
+**Neden:** Arama ve stil profili kuralı gösterir, bu yüzden linter bilgisi orada olmalı. Kanıt ise kod
+yazarken gerekmez, kartı denetleyen kişi için dosyada durması yeterlidir; parser bilinmeyen bölümleri
+zaten atlıyor.
+
+**Alternatifler:** Frontmatter'a `enforced_by` ve `evidence` alanları (model, payload ve araç çıktıları
+değişir; şu an bu alanlara göre filtreleme ihtiyacı yok).
+
+## 30. Örnek kart `habits/example/` yerine skill dosyasında
+
+**Karar:** Plandaki `habits/example/` klasörü oluşturulmadı. Örnek kart `extract-coding-habits` skill'inin
+içindedir ve bir test bu örneği gerçek parser ile okur.
+
+**Neden:** `ingest_habits` klasör verilmeden çağrılınca `habits/` altındaki her şeyi yükler; örnek kartlar
+gerçek alışkanlık gibi veritabanına girerdi.
+
+**Alternatifler:** Yüklemede `example` klasörünü atlamak (özel durum kodu).

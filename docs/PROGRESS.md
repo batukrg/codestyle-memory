@@ -1,7 +1,42 @@
 # İlerleme
 
-**Şu an: Aşama 4 tamamlandı — sıradaki iş: Aşama 5 (`extract-coding-habits` ve `write-in-my-style`
-skill'leri, `habits/example/` içinde örnek kartlar).**
+**Şu an: Aşama 5 tamamlandı — sıradaki iş: Aşama 6 (sentetik A/B projeleri ve bir açık kaynak projeyle
+uçtan uca demo, karar 26).** Skill'ler henüz hiçbir repoda çalıştırılmadı.
+
+---
+
+## Aşama 5 — Metriklerin ayrılması ve iki skill (2026-12-22)
+
+**Yapılanlar**
+- `metrics/`: kaynak ve test kodu ayrı sonuç olarak döner (`scope`); isteğe bağlı `exclude` (karar 27).
+- `server.py`: `analyze_metrics`'e `exclude`; yeni salt okunur `get_habits_dir` aracı (karar 28).
+- `.claude/skills/extract-coding-habits/SKILL.md`: kart çıkarma adımları, kart şablonu, kanıt kontrolü.
+- `.claude/skills/write-in-my-style/SKILL.md`: repo seçimi, filtreli arama, çelişki sırası, kart listesi.
+- `tests/test_skills.py`: kart şablonunu parser ile okur; skill'lerde geçen araç adlarını ve kategorileri
+  kodla karşılaştırır.
+- README: kartların yeri, skill'leri tüm projelere kurma adımları.
+
+**Dosyalar**
+`src/codestyle_memory/metrics/*.py`, `src/codestyle_memory/server.py`, `.claude/skills/*/SKILL.md`,
+`tests/test_python_metrics.py`, `tests/test_server.py`, `tests/test_skills.py`, `README.md`, `docs/*.md`
+
+**Test durumu**
+`uv run pytest` 144/144 geçti; `ruff check` ve `ruff format --check` temiz. Bu repoda parametrelerin
+type hint oranı: `source` %100 (78/78), `tests` %8,5 (10/118).
+Skill'lerin bir asistanı doğru yönlendirip yönlendirmediği henüz denenmedi; yalnızca biçimleri test edildi.
+README'deki kurulum adımları da çalıştırılmadı.
+
+**Plandan sapmalar**
+- `habits/example/` oluşturulmadı; örnek kart skill dosyasında (karar 30).
+- Plandaki altı araca yedinci olarak `get_habits_dir` eklendi.
+
+**Bilinen sınırlar**
+- Hiçbir dosyayla eşleşmeyen `exclude` kalıbı hata vermez; skill `file_count` ile kontrol eder.
+- Açık olan MCP sunucuları yeni aracı görmez; Claude Code oturumu yeniden başlatılmalı.
+
+**Commit önerisi**
+- EN: `feat: split source and test metrics and add habit extraction and style-writing skills`
+- TR: "feat: kaynak ve test metriklerini ayır, alışkanlık çıkarma ve stile uygun yazma skill'lerini ekle"
 
 ---
 

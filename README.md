@@ -67,7 +67,7 @@ To return to embedded mode: `Remove-Item Env:CODESTYLE_QDRANT_URL`, then `docker
 
 ## MCP server
 
-The server talks to an AI assistant over stdio and offers six tools:
+The server talks to an AI assistant over stdio and offers seven tools:
 
 | Tool | Purpose |
 |------|---------|
@@ -76,7 +76,8 @@ The server talks to an AI assistant over stdio and offers six tools:
 | `get_style_profile(repo)` | Short summary of the overall style |
 | `list_habits(category, repo)` | List stored cards |
 | `delete_habit(card_id, repo)` | Delete one card of one repo |
-| `analyze_metrics(repo_path)` | Objective style metrics of a repository |
+| `analyze_metrics(repo_path, exclude)` | Objective style metrics of a repository, source and test code separately |
+| `get_habits_dir()` | Folder where habit card files are kept |
 
 ### Add it to Claude Code
 
@@ -94,6 +95,52 @@ or ingest downloads the embedding model (about 130 MB). To remove the server:
 
 A card is identified by its `source_repo` and `id` together, so two repos can both have a
 `naming-001`.
+
+## Skills
+
+| Skill | What it does |
+|-------|--------------|
+| `extract-coding-habits` | Analyzes a repository, writes habit cards and stores them |
+| `write-in-my-style` | Looks up the habits of one repository and writes code that follows them |
+
+Both live in `.claude/skills/`, so they work in this project right away.
+
+**Where cards go:** always into this project's habits folder, one subfolder per analyzed repository:
+`habits/<source_repo>/<id>.md`, where `source_repo` is the name of the repository's root folder. The
+analyzed repository is not changed. Set `CODESTYLE_HABITS_DIR` in `.env` to keep the cards elsewhere.
+
+> Cards contain excerpts of the analyzed code. `habits/` is not ignored by git, so check it before
+> committing, or point `CODESTYLE_HABITS_DIR` outside this repository when analyzing private code.
+
+### Use the skills in every project
+
+1. Register the MCP server with `--scope user` as shown above.
+2. Link both skills into your personal skills folder. Run in PowerShell from this project's folder
+   (junctions need no administrator rights, and later edits to the skills apply automatically):
+
+   ```powershell
+   $skills = "$HOME\.claude\skills"
+   New-Item -ItemType Directory -Force $skills
+   foreach ($name in "extract-coding-habits", "write-in-my-style") {
+       New-Item -ItemType Junction -Path "$skills\$name" -Target "$PWD\.claude\skills\$name"
+   }
+   ```
+
+   On macOS or Linux: `ln -s "$PWD/.claude/skills/<name>" ~/.claude/skills/<name>`. If a link does
+   not work, copy the two folders instead and repeat that after every change.
+3. Start a new Claude Code session in another project. Type `/` and check that both skills are
+   listed; `/mcp` should show `codestyle-memory` with seven tools.
+4. When cards are extracted from another project, Claude Code asks for permission to write into the
+   habits folder, because it lies outside that project.
+
+To undo step 2, delete only the links: `(Get-Item "$HOME\.claude\skills\<name>").Delete()`.
+
+### Usage
+
+```text
+/extract-coding-habits                      # learn from the current project
+/write-in-my-style add a CSV export         # write code using the stored habits
+```
 
 ## Development
 

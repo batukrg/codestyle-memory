@@ -13,7 +13,7 @@ lets Claude Code / Codex query habits before writing code.
 
 ```
 target repo --(analyze_metrics: ast)--> metrics JSON
-     \--(skill extract-coding-habits: Claude reads <=30 sampled files)--> habits/<repo>/*.md
+     \--(skill extract-coding-habits: Claude reads <=30 sampled files)--> <habits_dir>/<source_repo>/*.md
 habits/*.md --(ingest_habits: parser -> HabitCard -> fastembed)--> Qdrant
                     (payload: id, category, title, confidence, evidence_count, source_repo, text)
 Claude Code --(skill write-in-my-style)--> search_habits / get_style_profile --> code in user's style
@@ -36,7 +36,7 @@ codestyle-memory/
     server.py              # MCP server (stdio)
   .claude/skills/extract-coding-habits/SKILL.md
   .claude/skills/write-in-my-style/SKILL.md
-  habits/                  # generated cards
+  habits/                  # generated cards, one subfolder per source_repo
   tests/
   docs/                    # ARCHITECTURE, PROGRESS, DECISIONS
   docker-compose.yml, pyproject.toml, README.md, CLAUDE.md
@@ -52,12 +52,12 @@ id: naming-001
 category: naming        # naming | structure | error_handling | comments_docs | testing
                         # | dependencies | formatting | patterns
 title: Short title
-confidence: 0.8         # 0.0-1.0; evidence < 3 -> low confidence (<= 0.4)
+confidence: 0.8         # followed / (followed + broken), max 0.9; evidence < 3 -> <= 0.4
 evidence_count: 12      # how many places it was observed
 source_repo: my-repo
 ---
 ## Rule
-One clear sentence.
+One clear instruction. Enforced by <tool> <rule codes>.   (only if a linter checks it)
 ## Example
 ```python
 # code from the developer's repo
@@ -66,7 +66,11 @@ One clear sentence.
 ```python
 # how this developer does NOT write it
 ```
+## Evidence
+- src/app/module.py:12
 ````
+
+The parser skips `Evidence` as a section, but it stays in the stored card text.
 
 Parser also accepts Turkish headings `Kural` / `Örnek` / `Ters örnek` (case-insensitive, optional
 trailing text such as "Example (from the developer's code)"). The whole card text is embedded.
@@ -85,9 +89,12 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
   stop ingest; an id repeated within one `source_repo` is reported as an error. Frontmatter: manual `---` split +
   `yaml.safe_load`. Sections via `##` headings (ignored inside fenced code blocks); BOM and CRLF
   are normalized.
-- **metrics/** — `analyze_repo(repo_path) -> list[RepoMetrics]`: finds source files, groups them by
-  the analyzer registered for their extension (only `.py` in v1) and returns one result per language.
-  `LanguageAnalyzer` protocol: `analyze(repo_path, files) -> RepoMetrics`; the shared file search skips
+- **metrics/** — `analyze_repo(repo_path, exclude=()) -> list[RepoMetrics]`: finds code files, groups
+  them by the analyzer registered for their extension (only `.py` in v1) and returns one result per
+  language and `scope` (`source` or `tests`). Test code: a `test`/`tests` folder below the repo root,
+  or a file named `test_*`, `*_test`, `tests` or `conftest`. `exclude` patterns without a slash match a
+  name at any depth, with a slash the path from the repo root. `LanguageAnalyzer` protocol:
+  `analyze(repo_path, files, scope, repo_files) -> RepoMetrics`; the shared file search skips
   `venv`, `node_modules`, `build`, `dist`, hidden folders and any folder with `pyvenv.cfg`.
   `RepoMetrics` is a Pydantic model (JSON via `model_dump`). Python analyzer (`ast`): naming style
   ratios (snake_case, single_word, camelCase, PascalCase, UPPER_CASE, other) for functions, variables
@@ -118,7 +125,8 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
 | `get_style_profile(repo=None)` | Short per-category style summary from all cards |
 | `list_habits(category=None, repo=None)` | List stored cards |
 | `delete_habit(card_id, repo)` | Delete one card of one repo |
-| `analyze_metrics(repo_path)` | Static metrics as JSON, one entry per language |
+| `analyze_metrics(repo_path, exclude=None)` | Static metrics as JSON, one entry per language and scope |
+| `get_habits_dir()` | Absolute path of `habits_dir`, so skills can write cards from any project |
 
 Folder arguments must be absolute paths.
 
@@ -127,11 +135,15 @@ Register with Claude Code:
 
 ## Skills
 
-- **extract-coding-habits** — call `analyze_metrics`; sample <= 30 representative files from
-  different modules (largest, most imported, tests); write English cards per category into
-  `habits/<repo>/`; evidence < 3 -> confidence <= 0.4; call `ingest_habits`.
-- **write-in-my-style** — call `get_style_profile` and `search_habits` for the task; apply rules;
-  end the answer with a short "Applied rules: naming-001, ..." list.
+- **extract-coding-habits** — leave out fixtures, generated and copied code; call `analyze_metrics`
+  (`source` for all categories, `tests` only for `testing`); sample <= 30 representative files; write
+  English cards with real `path:line` evidence into `<habits_dir>/<source_repo>/`; name the linter
+  that enforces a rule; evidence < 3 -> confidence <= 0.4; verify the evidence; call `ingest_habits`.
+- **write-in-my-style** — determine the `source_repo` (ask if unclear) and pass it as `repo` in every
+  call to `get_style_profile` and `search_habits`; ignore cards that do not fit the task; the user's
+  request beats project rules, which beat cards; end the answer with "Applied habits (<repo>): naming-001, ...".
+
+`source_repo` is the name of the repository's root folder. Installation for all projects: README.
 
 ## Stages
 
@@ -146,7 +158,8 @@ Stop after each stage: summary, how to test, commit message (EN + TR). Never com
 - **3** — `metrics/`, `tests/test_python_metrics.py` with fixture repo under
   `tests/fixtures/sample_repo/` (deliberately messy, excluded from ruff).
 - **4** — `profile.py`, `server.py`, `tests/test_server.py`; README: `claude mcp add ...`.
-- **5** — two SKILL.md files; example cards in `habits/example/`.
+- **5** — source/test split and `exclude` in the metrics; `get_habits_dir`; two SKILL.md files (the
+  example card is inside the skill); `tests/test_skills.py`.
 - **6** — End-to-end demo on two synthetic projects with opposite styles (A/B) and one small
   open-source project. The style rules of A and B live in an answer key outside this repo; cards are
   extracted in a clean session that cannot see the key, then the number of rules found is measured.

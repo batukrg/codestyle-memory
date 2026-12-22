@@ -149,6 +149,101 @@ def test_try_density_ignores_blank_lines(tmp_path):
     assert metrics.error_handling.try_per_kloc == 250.0
 
 
+# --- source and test code, exclude patterns ----------------------------------
+
+
+def write_files(root: Path, *paths: str, source: str = "x = 1\n") -> None:
+    for path in paths:
+        file = root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(source, encoding="utf-8")
+
+
+def file_counts(repo: Path, exclude: tuple[str, ...] = ()) -> dict[str, int]:
+    return {metrics.scope: metrics.file_count for metrics in analyze_repo(repo, exclude)}
+
+
+def test_source_and_tests_are_measured_separately(tmp_path):
+    write_files(tmp_path, "src/app.py", source="def run(path: str) -> None: ...\n")
+    write_files(tmp_path, "tests/test_app.py", source="def test_run(path): ...\n")
+
+    source, tests = analyze_repo(tmp_path)
+
+    assert (source.scope, source.type_hints.parameters.ratio) == ("source", 1.0)
+    assert (tests.scope, tests.type_hints.parameters.ratio) == ("tests", 0.0)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "tests/helpers.py",
+        "tests/fixtures/data.py",
+        "app/test/util.py",
+        "app/test_views.py",
+        "app/views_test.py",
+        "app/tests.py",
+        "conftest.py",
+    ],
+)
+def test_test_code_is_recognised(tmp_path, path):
+    write_files(tmp_path, path)
+
+    assert file_counts(tmp_path) == {"tests": 1}
+
+
+@pytest.mark.parametrize("path", ["app/testing.py", "app/contest.py", "app/latest/api.py"])
+def test_similar_names_are_source_code(tmp_path, path):
+    write_files(tmp_path, path)
+
+    assert file_counts(tmp_path) == {"source": 1}
+
+
+def test_repo_located_under_a_tests_folder_is_source_code(tmp_path):
+    write_files(tmp_path, "tests/repo/app.py")
+
+    assert file_counts(tmp_path / "tests" / "repo") == {"source": 1}
+
+
+def test_own_package_imported_by_tests_is_not_a_third_party_library(tmp_path):
+    write_files(tmp_path, "src/shop/__init__.py")
+    write_files(tmp_path, "tests/test_shop.py", source="import pytest\nimport shop\n")
+
+    _, tests = analyze_repo(tmp_path)
+
+    assert tests.imports.third_party == {"pytest": 1}
+
+
+@pytest.mark.parametrize(
+    "pattern",
+    [
+        "generated",  # a name matches at any depth
+        "generated/",
+        "app/generated",  # a path starts at the repo root
+        "./app/generated",
+        "app\\generated",
+        "app/*/models.py",
+        "**/generated/**",
+        "mod*.py",
+    ],
+)
+def test_excluded_paths_are_not_measured(tmp_path, pattern):
+    write_files(tmp_path, "app/views.py", "app/generated/models.py")
+
+    assert file_counts(tmp_path, (pattern,)) == {"source": 1}
+
+
+def test_double_star_pattern_also_matches_at_the_repo_root(tmp_path):
+    write_files(tmp_path, "views.py", "generated/models.py")
+
+    assert file_counts(tmp_path, ("**/generated/**",)) == {"source": 1}
+
+
+def test_path_pattern_does_not_match_the_same_path_elsewhere(tmp_path):
+    write_files(tmp_path, "app/data/a.py", "lib/app/data/b.py")
+
+    assert file_counts(tmp_path, ("app/data",)) == {"source": 1}
+
+
 # --- repository walking ------------------------------------------------------
 
 

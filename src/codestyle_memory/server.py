@@ -31,7 +31,8 @@ mcp = MCPServer(
         "Remembers how this developer writes code. Before writing or changing code for them, call "
         "get_style_profile for the overall style and search_habits for the task at hand, then "
         "follow the returned rules. To learn habits from a repository, call analyze_metrics, "
-        "write habit cards, then call ingest_habits."
+        "write habit cards into a subfolder of the folder returned by get_habits_dir, then call "
+        "ingest_habits."
     ),
 )
 
@@ -196,18 +197,37 @@ def delete_habit(
 @mcp.tool(annotations=_READ_ONLY)
 def analyze_metrics(
     repo_path: Annotated[str, Field(description="Absolute path of the repository's root folder.")],
+    exclude: Annotated[
+        list[str] | None,
+        Field(
+            description="Files and folders to leave out, e.g. fixtures, generated or copied code. "
+            "A pattern without a slash matches a name at any depth ('migrations', '*_pb2.py'); "
+            "one with a slash matches the path from repo_path ('tests/fixtures')."
+        ),
+    ] = None,
 ) -> list[RepoMetrics]:
     """Measure the coding style of a repository without running its code.
 
     Call this first when learning habits from a repository, and use the numbers as evidence for
-    habit cards. Returns one entry per language (currently only Python) with naming styles,
-    function lengths, type hints, docstrings, imports and error handling. An empty list means
-    there are no supported source files. It neither reads nor changes stored habits.
+    habit cards. Returns one entry per language (currently only Python) and scope with naming
+    styles, function lengths, type hints, docstrings, imports and error handling. The scope is
+    `source` or `tests`: use `source` for the general style and `tests` only for testing habits.
+    An empty list means there are no supported files. It neither reads nor changes stored habits.
     """
     try:
-        return analyze_repo(_absolute_path(repo_path))
+        return analyze_repo(_absolute_path(repo_path), exclude or ())
     except NotADirectoryError as exc:
         raise ToolError(str(exc)) from exc
+
+
+@mcp.tool(annotations=_READ_ONLY)
+def get_habits_dir() -> str:
+    """Return the absolute path of the folder where habit card files are kept.
+
+    Call this before writing habit cards, from any project: the cards of a repository belong in the
+    subfolder named after its source_repo. The folder may not exist yet.
+    """
+    return str(get_settings().habits_dir.resolve())
 
 
 def main() -> None:
