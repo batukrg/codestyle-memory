@@ -179,3 +179,26 @@ Python'un yerleşik `list` tipini gölgeler ve `list[HabitCard]` gibi tip ipuçl
 bilgiyi iki yerde tutmak olurdu.
 
 **Alternatifler:** Tüm alanları payload'a yazmak (tekrar); ham sözlük döndürmek (tip güvenliği yok).
+
+## 17. Qdrant portları sadece `127.0.0.1`'e açılır
+
+**Karar:** `docker-compose.yml` 6333 ve 6334 portlarını yalnızca `127.0.0.1` üzerinden yayınlar.
+
+**Neden:** Docker, adres verilmezse portu tüm ağ arayüzlerine açar. Qdrant'ta şifre ayarlı olmadığı
+için aynı ağdaki (örneğin okul Wi-Fi'ı) herkes kartları okuyabilir veya silebilirdi. Proje sunucuya
+zaten aynı makineden bağlanıyor.
+
+**Alternatifler:** Qdrant API anahtarı (tek makinelik kullanımda gereksiz ayar yükü); portları tüm
+ağa açık bırakmak (yetkisiz erişim riski).
+
+## 18. Qdrant imajı `v1.21.0` sürümüne sabitlenir
+
+**Karar:** `docker-compose.yml`, `qdrant/qdrant:latest` yerine `qdrant/qdrant:v1.21.0` kullanır.
+
+**Neden:** `latest` zamanla değişir; proje başka bir makinede veya sunum günü denenmemiş bir sürümle
+açılabilir. 1.21.0, projenin denendiği sürümdür. `uv.lock`'taki `qdrant-client` 1.20.1 ile uyumludur:
+istemci, major sürüm aynıyken en fazla bir minor sürüm farkını kabul eder. İkisinden biri
+yükseltilirken bu kural tekrar kontrol edilmelidir.
+
+**Alternatifler:** `latest` (tekrarlanamaz kurulum); imajı digest ile sabitlemek (daha katı ama
+okunması zor); 1.20.x sunucuya inmek (gereksiz, mevcut veriyi eski sürümle açma riski).

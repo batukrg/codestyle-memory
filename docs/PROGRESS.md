@@ -13,15 +13,17 @@
 - `store.py`: `HabitStore` (`upsert`, `search`, `list_cards`, `delete`, `close`, `from_settings`)
   ve `SearchResult` (kart + skor). Koleksiyon açılışta oluşturulur, vektör boyutu kontrol edilir.
 - README: Docker sunucu modunu ve dashboard'u deneme adımları.
+- `docker-compose.yml`: portlar sadece `127.0.0.1`'e açık (karar 17), imaj `v1.21.0`'a sabit (karar 18).
 
 **Dosyalar**
 `src/codestyle_memory/embedding.py`, `src/codestyle_memory/store.py`, `tests/test_embedding.py`,
-`tests/test_store.py`, `README.md`
+`tests/test_store.py`, `README.md`, `docker-compose.yml`
 
 **Test durumu**
 `uv run pytest` 55/55 geçti (20 yeni, 2'si gerçek modelle `slow`); `ruff check` ve
-`ruff format --check` temiz. README'deki deneme betiği gömülü modda çalıştırıldı. Sunucu modu gerçek
-sunucuya karşı **denenmedi** (Docker Desktop çalışmıyordu); sadece URL seçimi birim testiyle doğrulandı.
+`ruff format --check` temiz. README'deki deneme betiği gömülü modda çalıştırıldı. Sunucu modu
+gerçek Qdrant ile denendi ve çalıştı (kullanıcı, 2026-12-22; sunucu 1.21.0, qdrant-client 1.20.1);
+ekleme, listeleme, arama ve silme ayrıca geçici bir koleksiyonda doğrulandı.
 
 **Plandan sapmalar**
 - `list` + `get_all` yerine tek `list_cards(category, repo)`; `ensure_collection` dışarıya açık değil,
