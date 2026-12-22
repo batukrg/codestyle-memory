@@ -90,11 +90,13 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
   docstring ratio (modules/classes/functions), import patterns (absolute vs relative, `from x import y`
   vs `import x`, top libraries), try/except per KLOC + bare-except count, file count. Skips `.venv`,
   `venv`, `node_modules`, `.git`, `build`, `dist`. Syntax errors counted, not fatal.
-- **embedding.py** — `Embedder` wrapping `fastembed.TextEmbedding`; lazy model load; `embed(texts)`;
-  `dim` property.
-- **store.py** — `HabitStore(client, embedder, collection)`: `ensure_collection`, `upsert(cards)`
-  (point id = `uuid5(NAMESPACE, card.id)` -> same id updates), `search(query, category, top_k)`,
-  `list(category)` (scroll), `delete(id)`, `get_all(repo)`; `from_settings()` picks URL or path.
+- **embedding.py** — `Embedder` wrapping `fastembed.TextEmbedding`; lazy model load; `embed(texts)` for
+  cards, `embed_query(query)` for searches; `dim` (known without loading the model).
+- **store.py** — `HabitStore(client, embedder, collection)`: opening it creates the collection or
+  rejects one with a different vector size; `upsert(cards)` (point id = `uuid5(NAMESPACE, card.id)`
+  -> same id updates), `search(query, category, top_k) -> list[SearchResult]` (card + score),
+  `list_cards(category, repo)` (scroll, sorted by id), `delete(id) -> bool`, `close()`;
+  `from_settings()` picks URL or path. Embedded mode locks its folder: one process at a time.
 - **profile.py** — `build_style_profile(cards, repo)`: per category, top rules ranked by
   confidence × evidence; markdown summary.
 - **server.py** — `MCPServer` (stdio); console script `codestyle-memory`.

@@ -24,7 +24,8 @@ ve maliyet gerektirir).
 klasörüne yazar. URL verilirse Docker'daki Qdrant sunucusuna bağlanır. Testler bellek içi (`:memory:`)
 modu kullanır.
 
-**Neden:** Geliştirme makinesinde Docker yok; proje kurulumsuz çalışabilmeli. Aynı kod, tek bir ayarla
+**Neden:** Proje kurulumsuz çalışabilmeli (karar verildiğinde geliştirme makinesinde Docker yoktu;
+2026-12-22'de kuruldu, varsayılan yine gömülü mod). Aynı kod, tek bir ayarla
 gerçek sunucuya da geçebiliyor; bu, ileride büyütme yolunu açık tutuyor.
 
 **Alternatifler:** Sadece Docker (kurulum yükü, demo riski); Chroma/FAISS gibi başka vektör
@@ -147,3 +148,34 @@ fazla katı olur. Model sadece kesin geçersiz verileri (aralık dışı değer,
 
 **Alternatifler:** Pydantic doğrulayıcıyla zorlamak (kartlar reddedilir); confidence değerini
 otomatik düşürmek (kullanıcının yazdığı değer sessizce değişir).
+
+## 14. Koleksiyon vektör boyutu açılışta kontrol edilir
+
+**Karar:** `HabitStore` açılırken koleksiyon yoksa oluşturulur; varsa vektör boyutu embedding
+modelininkiyle karşılaştırılır, farklıysa ne yapılacağını söyleyen bir `ValueError` verilir.
+
+**Neden:** Model config'den değiştirilebiliyor. Kontrol olmazsa hata ancak ilk aramada, anlaşılması
+zor bir Qdrant mesajı olarak çıkar. Sınır: aynı boyutlu iki farklı model bu kontrolle yakalanmaz;
+model değişince kartlar yeniden yüklenmelidir.
+
+**Alternatifler:** Koleksiyonu otomatik silip yeniden oluşturmak (sessiz veri kaybı); model adını
+koleksiyon adına eklemek (dashboard'da ve ayarda karmaşık isimler).
+
+## 15. Listeleme tek metotta: `list_cards(category, repo)`
+
+**Karar:** Plandaki `list(category)` ve `get_all(repo)` tek bir `list_cards` metodunda birleştirildi.
+
+**Neden:** İkisi de aynı işi farklı filtreyle yapıyordu. Ayrıca `list` adlı bir metot, sınıf içinde
+Python'un yerleşik `list` tipini gölgeler ve `list[HabitCard]` gibi tip ipuçlarını bozar.
+
+**Alternatifler:** İki ayrı metot (tekrarlanan sayfalama kodu).
+
+## 16. Kartlar Qdrant'tan `parse_card` ile geri okunur
+
+**Karar:** Arama ve listeleme, payload'daki `text` alanını `parse_card` ile tekrar `HabitCard`'a
+çevirir; payload'daki diğer alanlar filtreleme ve dashboard'da okunabilirlik içindir.
+
+**Neden:** Kartın tek doğru kaynağı markdown metnidir. Kural ve örnekleri ayrıca payload'a yazmak aynı
+bilgiyi iki yerde tutmak olurdu.
+
+**Alternatifler:** Tüm alanları payload'a yazmak (tekrar); ham sözlük döndürmek (tip güvenliği yok).

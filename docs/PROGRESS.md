@@ -1,7 +1,39 @@
 # İlerleme
 
-**Şu an: Aşama 1 tamamlandı — sıradaki iş: Aşama 2 (`embedding.py`, `store.py`,
-`tests/test_store.py`: `QdrantClient(":memory:")`, sahte deterministik embedder, bir `slow` test).**
+**Şu an: Aşama 2 tamamlandı — sıradaki iş: Aşama 3 (`metrics/`, `tests/test_python_metrics.py`,
+`tests/fixtures/` altında örnek repo).**
+
+---
+
+## Aşama 2 — Embedding ve Qdrant store (2026-12-22)
+
+**Yapılanlar**
+- `embedding.py`: `Embedder` (model ilk kullanımda yüklenir; `embed`, `embed_query`, `dim`;
+  desteklenmeyen model adı hemen `ValueError`).
+- `store.py`: `HabitStore` (`upsert`, `search`, `list_cards`, `delete`, `close`, `from_settings`)
+  ve `SearchResult` (kart + skor). Koleksiyon açılışta oluşturulur, vektör boyutu kontrol edilir.
+- README: Docker sunucu modunu ve dashboard'u deneme adımları.
+
+**Dosyalar**
+`src/codestyle_memory/embedding.py`, `src/codestyle_memory/store.py`, `tests/test_embedding.py`,
+`tests/test_store.py`, `README.md`
+
+**Test durumu**
+`uv run pytest` 55/55 geçti (20 yeni, 2'si gerçek modelle `slow`); `ruff check` ve
+`ruff format --check` temiz. README'deki deneme betiği gömülü modda çalıştırıldı. Sunucu modu gerçek
+sunucuya karşı **denenmedi** (Docker Desktop çalışmıyordu); sadece URL seçimi birim testiyle doğrulandı.
+
+**Plandan sapmalar**
+- `list` + `get_all` yerine tek `list_cards(category, repo)`; `ensure_collection` dışarıya açık değil,
+  store açılırken çalışır (kararlar 14-16).
+
+**Bilinen sınırlar**
+- Gömülü mod klasörü kilitler: aynı anda tek süreç açabilir. Aşama 4'te birden çok Claude Code
+  oturumu açılırsa sunucu modu gerekir.
+
+**Commit önerisi**
+- EN: `feat: add fastembed embedder and Qdrant habit store with tests`
+- TR: "feat: fastembed embedder'ını ve Qdrant alışkanlık deposunu testleriyle ekle"
 
 ---
 
