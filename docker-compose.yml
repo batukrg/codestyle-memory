@@ -1,5 +1,5 @@
 # Optional: Qdrant server mode.
-# Start with `docker compose up -d`, then set CODESTYLE_QDRANT_URL=http://localhost:6333 in .env.
+# Start with `docker compose up -d`, then set CODESTYLE_QDRANT_URL=http://127.0.0.1:6333 in .env.
 # Without Docker the project uses Qdrant's embedded local mode instead.
 services:
   qdrant:

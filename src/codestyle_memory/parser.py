@@ -59,8 +59,8 @@ def load_cards(directory: Path) -> tuple[list[HabitCard], list[tuple[Path, str]]
     """Read every ``*.md`` card under ``directory`` (recursively).
 
     A bad card does not stop the others from loading: it is reported in the error list.
-    A card whose id was already seen in an earlier file is reported as a duplicate,
-    because both would map to the same stored point.
+    A card whose id was already seen in an earlier file of the same source repo is reported
+    as a duplicate, because both would map to the same stored point.
 
     Args:
         directory: Folder to search, e.g. ``habits/``.
@@ -76,18 +76,22 @@ def load_cards(directory: Path) -> tuple[list[HabitCard], list[tuple[Path, str]]
 
     cards: list[HabitCard] = []
     errors: list[tuple[Path, str]] = []
-    first_seen: dict[str, Path] = {}
+    first_seen: dict[tuple[str, str], Path] = {}
     for path in sorted(directory.rglob("*.md")):
         try:
             card = parse_card(path.read_text(encoding="utf-8"))
         except (CardParseError, OSError, UnicodeDecodeError) as exc:
             errors.append((path, str(exc)))
             continue
-        if card.id in first_seen:
-            message = f"duplicate id '{card.id}' (first defined in {first_seen[card.id]})"
+        key = (card.source_repo, card.id)
+        if key in first_seen:
+            message = (
+                f"duplicate id '{card.id}' in repo '{card.source_repo}' "
+                f"(first defined in {first_seen[key]})"
+            )
             errors.append((path, message))
             continue
-        first_seen[card.id] = path
+        first_seen[key] = path
         cards.append(card)
     return cards, errors
 

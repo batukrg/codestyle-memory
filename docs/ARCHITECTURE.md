@@ -82,7 +82,7 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
   The payload's `text` is `raw_text`, so a stored card can be re-parsed with `parse_card`.
 - **parser.py** — `parse_card(text) -> HabitCard` (raises `CardParseError`); `load_cards(directory)`
   reads `*.md` recursively and returns valid cards plus `(path, error)` list so one bad card does not
-  stop ingest; a repeated id is reported as an error. Frontmatter: manual `---` split +
+  stop ingest; an id repeated within one `source_repo` is reported as an error. Frontmatter: manual `---` split +
   `yaml.safe_load`. Sections via `##` headings (ignored inside fenced code blocks); BOM and CRLF
   are normalized.
 - **metrics/** — `analyze_repo(repo_path) -> list[RepoMetrics]`: finds source files, groups them by
@@ -95,30 +95,35 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
   ratio (params, returns); docstring ratio (modules/classes/functions); import forms (`from` vs plain,
   relative) and top standard/third-party libraries by file count; try blocks per 1000 non-blank lines
   and bare-except count. Files that do not parse are listed in `unparsed_files`, not fatal.
-- **embedding.py** — `Embedder` wrapping `fastembed.TextEmbedding`; lazy model load; `embed(texts)` for
+- **embedding.py** — `Embedder` wrapping `fastembed.TextEmbedding`; model loaded lazily, once per process; `embed(texts)` for
   cards, `embed_query(query)` for searches; `dim` (known without loading the model).
 - **store.py** — `HabitStore(client, embedder, collection)`: opening it creates the collection or
-  rejects one with a different vector size; `upsert(cards)` (point id = `uuid5(NAMESPACE, card.id)`
-  -> same id updates), `search(query, category, top_k) -> list[SearchResult]` (card + score),
-  `list_cards(category, repo)` (scroll, sorted by id), `delete(id) -> bool`, `close()`;
-  `from_settings()` picks URL or path. Embedded mode locks its folder: one process at a time.
-- **profile.py** — `build_style_profile(cards, repo)`: per category, top rules ranked by
-  confidence × evidence; markdown summary.
-- **server.py** — `MCPServer` (stdio); console script `codestyle-memory`.
+  rejects one with a different vector size; `upsert(cards)` (point id = `uuid5` of
+  `source_repo/id` -> same repo and id updates), `search(query, category, repo, top_k) -> list[SearchResult]` (card + score),
+  `list_cards(category, repo)` (scroll, sorted by repo and id), `delete(card_id, repo) -> bool`, `close()`;
+  `from_settings()` picks URL or path. Embedded mode locks its folder: one process at a time. A locked
+  folder or unusable server raises `StoreUnavailableError` with a message saying what to do.
+- **profile.py** — `build_style_profile(cards)`: markdown summary with the top 3 rules per category,
+  ranked by confidence × evidence; the caller filters by repo.
+- **server.py** — `MCPServer` (stdio); console script `codestyle-memory`. Opens the store for each
+  tool call and closes it afterwards, one call at a time. Expected failures become `ToolError`
+  (the SDK hides the text of any other exception from the client). Logs go to stderr.
 
 ## MCP tools
 
 | Tool | Purpose |
 |------|---------|
-| `ingest_habits(directory)` | Read, validate, embed and upsert cards; same id updates |
-| `search_habits(query, category=None, top_k=5)` | Habits relevant to the code about to be written |
+| `ingest_habits(directory=None)` | Read, validate, embed and upsert cards; same repo and id updates; default folder `habits_dir` |
+| `search_habits(query, category=None, repo=None, top_k=5)` | Habits relevant to the code about to be written |
 | `get_style_profile(repo=None)` | Short per-category style summary from all cards |
-| `list_habits(category=None)` | List stored cards |
-| `delete_habit(id)` | Delete one card |
+| `list_habits(category=None, repo=None)` | List stored cards |
+| `delete_habit(card_id, repo)` | Delete one card of one repo |
 | `analyze_metrics(repo_path)` | Static metrics as JSON, one entry per language |
 
+Folder arguments must be absolute paths.
+
 Register with Claude Code:
-`claude mcp add codestyle-memory -- uv --directory <path> run codestyle-memory`
+`claude mcp add --scope user codestyle-memory -- uv --directory <path> run codestyle-memory`
 
 ## Skills
 
@@ -142,8 +147,11 @@ Stop after each stage: summary, how to test, commit message (EN + TR). Never com
   `tests/fixtures/sample_repo/` (deliberately messy, excluded from ruff).
 - **4** — `profile.py`, `server.py`, `tests/test_server.py`; README: `claude mcp add ...`.
 - **5** — two SKILL.md files; example cards in `habits/example/`.
-- **6** — End-to-end demo on the user's own Python repo: extract + ingest habits; same task with and
-  without the skill; difference shown in README (mermaid diagram, setup, usage, demo scenario).
+- **6** — End-to-end demo on two synthetic projects with opposite styles (A/B) and one small
+  open-source project. The style rules of A and B live in an answer key outside this repo; cards are
+  extracted in a clean session that cannot see the key, then the number of rules found is measured.
+  Same task with and without the skill; results shown in README (mermaid diagram, setup, usage,
+  demo scenario).
 
 ## Verification (every stage)
 

@@ -13,6 +13,9 @@ dependencies = [
     "qdrant-client>=1.12",     # vector store (embedded or server mode)
 ]
 
+[project.scripts]
+codestyle-memory = "codestyle_memory.server:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
@@ -54,6 +57,9 @@ convention = "google"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+    "ignore:Failed to obtain server version",  # from the unreachable-server test, on a thread
+]
 markers = [
     "slow: downloads/uses the real embedding model (deselect with '-m \"not slow\"')",
 ]

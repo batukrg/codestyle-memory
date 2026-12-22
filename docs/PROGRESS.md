@@ -1,7 +1,48 @@
 # İlerleme
 
-**Şu an: Aşama 3 tamamlandı — sıradaki iş: Aşama 4 (`profile.py`, `server.py`,
-`tests/test_server.py`, README'ye `claude mcp add ...`).**
+**Şu an: Aşama 4 tamamlandı — sıradaki iş: Aşama 5 (`extract-coding-habits` ve `write-in-my-style`
+skill'leri, `habits/example/` içinde örnek kartlar).**
+
+---
+
+## Aşama 4 — Stil profili ve MCP sunucusu (2026-12-22)
+
+**Yapılanlar**
+- `profile.py`: `build_style_profile(cards)`; kategori başına en güçlü 3 kural (confidence × evidence).
+- `server.py`: 6 araçlı stdio MCP sunucusu, İngilizce araç ve parametre açıklamaları, sunucu geneli
+  `instructions`, salt okunur / yıkıcı araç işaretleri. Konsol komutu: `codestyle-memory`.
+- `store.py`: `StoreUnavailableError`; klasör kilitliyse veya Qdrant sunucusuna ulaşılamıyorsa ne
+  yapılacağını söyler. Açılış başarısız olursa istemci kapatılır, klasör kilitli kalmaz.
+- `embedding.py`: model süreç başına bir kez yüklenir.
+- README: MCP araçları ve Claude Code'a ekleme adımları.
+- Kart kimliği `source_repo` + `id` oldu (karar 25): farklı repoların aynı id'li kartları yan yana durur;
+  arama ve listelemede `repo` filtresi, silmede zorunlu `repo` parametresi var.
+- Aşama 6 demo planı kararlaştırıldı (karar 26).
+
+**Dosyalar**
+`src/codestyle_memory/{profile,server,store,embedding}.py`, `tests/test_profile.py`,
+`tests/test_server.py`, `tests/test_store.py`, `tests/test_parser.py`, `tests/helpers.py`,
+`src/codestyle_memory/{models,parser}.py`, `pyproject.toml`, `README.md`,
+`.env.example`, `docker-compose.yml`
+
+**Test durumu**
+`uv run pytest` 115/115 geçti (22 yeni); `ruff check` ve `ruff format --check` temiz.
+`test_server_works_over_stdio` sunucuyu ayrı süreçte başlatır, 6 aracı listeler, ikisini çağırır.
+Ayrıca gerçek modelle, aynı anda açık iki sunucuyla gömülü modda ve Docker'daki Qdrant ile denendi;
+kilitli klasör mesajı başka bir süreç klasörü tutarken doğrulandı. Claude Code içinden henüz denenmedi.
+
+**Plandan sapmalar**
+- Store her çağrıda açılıp kapanır (karar 22); klasör yolları mutlak olmalı (karar 23).
+- `ingest_habits`'te `directory` opsiyonel; `delete_habit` parametreleri `card_id` ve `repo`.
+- Belgelerde `localhost` yerine `127.0.0.1` (karar 24).
+
+**Bilinen sınırlar**
+- Karar 25'ten önce kaydedilmiş kartlar yeniden yüklenirse kopya oluşur; koleksiyon bir kez silinip
+  kartlar yeniden yüklenmeli.
+
+**Commit önerisi**
+- EN: `feat: add style profile and stdio MCP server with six habit tools`
+- TR: "feat: stil profilini ve altı alışkanlık aracı sunan stdio MCP sunucusunu ekle"
 
 ---
 

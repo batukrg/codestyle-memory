@@ -98,6 +98,8 @@ olur. `safe_load` güvenlidir (YAML içinden kod çalıştırılamaz).
 
 ## 9. Qdrant point id: `uuid5(card.id)`
 
+> Karar 25 ile değişti: id artık `source_repo` ve kart id'sinden birlikte üretilir.
+
 **Karar:** Her kartın Qdrant'taki kimliği, kart id'sinden (`naming-001`) `uuid5` ile türetilir.
 
 **Neden:** Qdrant id olarak sadece tam sayı veya UUID kabul eder. `uuid5` deterministiktir: aynı kart
@@ -128,6 +130,8 @@ fazla 100"). Bu kartları reddetmek bilgi kaybı olur. Kuralın kendisi olmadan 
 zorunlu tutmamak (içeriksiz kartlar Qdrant'a girer).
 
 ## 12. Tekrarlanan kart id'si hata olarak raporlanır
+
+> Karar 25 ile daraltıldı: tekrar yalnızca aynı `source_repo` içinde hatadır.
 
 **Karar:** `load_cards` aynı id'yi ikinci kez gördüğünde o dosyayı yüklemez, hata listesine ilk
 tanımlandığı dosyayla birlikte ekler.
@@ -239,3 +243,69 @@ gösterirdi.
 
 **Alternatifler:** Her analizörün kendi taraması (tekrar); `.gitignore` okumak (daha kapsamlı ama ek
 bağımlılık veya karmaşık kural yorumlama gerekir).
+
+## 22. Store her araç çağrısında açılıp kapatılır
+
+**Karar:** MCP sunucusu `HabitStore`'u sürekli açık tutmaz; her araç çağrısında açar, iş bitince
+kapatır. Aynı sunucudaki eşzamanlı çağrılar bir kilitle sıraya girer. Embedding modeli ise süreç
+başına bir kez yüklenir.
+
+**Neden:** Her Claude Code oturumu kendi sunucu sürecini başlatır ve gömülü Qdrant klasörü kilitler.
+Store açık kalsaydı ikinci oturum hiç çalışamazdı; şimdi oturumlar sırayla kullanabilir. Açma maliyeti
+gömülü modda 10-30 ms ölçüldü. Tam aynı anda erişimde "Try again in a moment" mesajı döner.
+
+**Alternatifler:** Sunucu boyunca açık tutmak (tek oturum); sunucu modunu zorunlu kılmak (Docker
+gerekir); otomatik tekrar deneme (ek karmaşıklık, çakışma nadir).
+
+## 23. Araçlara verilen klasör yolları mutlak olmalı
+
+**Karar:** `ingest_habits` ve `analyze_metrics` göreli yolları açık bir hatayla reddeder.
+`ingest_habits` klasör verilmezse `CODESTYLE_HABITS_DIR` klasörünü kullanır.
+
+**Neden:** Sunucu bu projenin klasöründe çalışır. `.` gibi bir yol, kullanıcının projesi yerine
+sessizce codestyle-memory'nin kendisini analiz ederdi.
+
+**Alternatifler:** Göreli yolu sunucu klasörüne göre çözmek (sessiz yanlış sonuç).
+
+## 24. Sunucu modunda `localhost` yerine `127.0.0.1`
+
+**Karar:** Belgeler ve hata mesajı `CODESTYLE_QDRANT_URL=http://127.0.0.1:6333` önerir.
+
+**Neden:** Windows'ta `localhost` önce IPv6 (`::1`) adresini dener; portlar yalnızca `127.0.0.1`'e açık
+olduğu için (karar 17) her istek yaklaşık 2 saniye bekler. Ölçüm: istek başına `localhost` 2,01 sn,
+`127.0.0.1` 0,02 sn'nin altında.
+
+**Alternatifler:** Portu `::1` üzerinde de yayınlamak (Docker'da IPv6 ayarına bağlı); adresi kodda
+değiştirmek (kullanıcının ayarını gizlice değiştirir).
+
+## 25. Kartın kimliği `source_repo` + `id`
+
+**Karar:** Qdrant point id'si `uuid5("source_repo/id")` ile üretilir. `load_cards` tekrar kontrolünü
+aynı ikiliye göre yapar. `delete_habit` için `repo` zorunludur; `search_habits` ve `list_habits` isteğe
+bağlı `repo` filtresi alır. Silme, point id yerine payload'daki `id` ve `source_repo` ile eşleşir.
+
+**Neden:** Her repo kendi `naming-001` kartını üretir; yalnızca id'ye bakılınca ikinci repo birincinin
+kartını sessizce eziyordu. Bunu skill talimatına bırakmak modelin kurala uymasına bağlı olurdu. Payload
+ile silme, eski yöntemle kaydedilmiş kopyaları da temizler.
+
+**Sınır:** Eski yöntemle kaydedilmiş kartlar yeni id ile eşleşmez; yeniden yüklenirse kopya oluşur.
+Çözüm: koleksiyonu bir kez silip kartları yeniden yüklemek. Otomatik geçiş yazılmadı, çünkü eski veri
+yalnızca birkaç deneme kartıdır ve kartların kaynağı markdown dosyalarıdır.
+
+**Alternatifler:** Skill'in kullanılmayan id seçmesi (garanti değil); id'ye repo adını eklemek
+(`my-repo-naming-001`; kart biçimi değişir, id'ler uzar); repo başına ayrı koleksiyon (tüm repolarda
+arama zorlaşır).
+
+## 26. Aşama 6 demosu: iki sentetik proje + bir açık kaynak proje
+
+**Karar:** Demo, zıt stilli iki sentetik proje (A ve B) ve küçük bir açık kaynak projeyle yapılır.
+Sentetik projelerin stil kuralları bu repo dışındaki bir cevap anahtarında tutulur. Kartlar, anahtarı
+görmeyen temiz bir oturumda çıkarılır; ardından anahtardaki kaç kuralın bulunduğu ölçülür.
+
+**Neden:** Kuralları önceden bilinen projeler sonucu sayıyla ölçmeyi sağlar. Zıt stiller, sistemin
+genel alışkanlıkları tekrar etmek yerine gerçekten projeyi okuduğunu gösterir. Anahtar repoda olsaydı
+çıkarımı yapan oturum onu okuyabilir, ölçüm geçersiz olurdu. Açık kaynak proje, yöntemin yapay olmayan
+kodda da çalıştığını gösterir.
+
+**Alternatifler:** Kullanıcının kendi reposu (önceki plan; doğru cevap listesi olmadığı için ölçülemez);
+yalnızca sentetik projeler (gerçek koda genellenebilirliği göstermez).

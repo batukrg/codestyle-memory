@@ -24,7 +24,8 @@ class HabitCard(BaseModel):
 
     Frontmatter fields are validated here; ``rule``, ``example`` and
     ``counter_example`` come from the card's sections. ``raw_text`` is the
-    whole card as written, which is what gets embedded.
+    whole card as written, which is what gets embedded. A card is identified by
+    ``source_repo`` and ``id`` together, so two repos can both have a ``naming-001``.
     """
 
     model_config = ConfigDict(frozen=True)

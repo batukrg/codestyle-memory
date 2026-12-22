@@ -230,6 +230,20 @@ def test_load_cards_reports_duplicate_ids(tmp_path):
     assert "a.md" in message
 
 
+def test_load_cards_accepts_same_id_from_different_repos(tmp_path):
+    text = read_fixture("valid.md")
+    (tmp_path / "a.md").write_text(text, encoding="utf-8")
+    (tmp_path / "b.md").write_text(text.replace("my-repo", "other-repo"), encoding="utf-8")
+
+    cards, errors = load_cards(tmp_path)
+
+    assert [(card.source_repo, card.id) for card in cards] == [
+        ("my-repo", "naming-001"),
+        ("other-repo", "naming-001"),
+    ]
+    assert errors == []
+
+
 def test_load_cards_reports_undecodable_file(tmp_path):
     (tmp_path / "broken.md").write_bytes(b"\xff\xfe\x00not utf-8")
 
