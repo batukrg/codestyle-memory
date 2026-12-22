@@ -27,7 +27,8 @@ codestyle-memory/
     config.py              # Settings (pydantic-settings, env prefix CODESTYLE_)
     models.py              # Category, HabitCard
     parser.py              # markdown + frontmatter reading/validation
-    metrics/base.py        # LanguageAnalyzer protocol + registry by file extension
+    metrics/__init__.py    # analyze_repo + analyzer registry by file extension
+    metrics/base.py        # metric models, LanguageAnalyzer protocol, file search
     metrics/python_metrics.py
     embedding.py           # fastembed wrapper
     store.py               # Qdrant operations
@@ -84,12 +85,16 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
   stop ingest; a repeated id is reported as an error. Frontmatter: manual `---` split +
   `yaml.safe_load`. Sections via `##` headings (ignored inside fenced code blocks); BOM and CRLF
   are normalized.
-- **metrics/** — `LanguageAnalyzer` protocol (`analyze(repo_path) -> RepoMetrics`), registry by
-  extension (only Python in v1). Python analyzer (`ast`): naming style ratios (snake/camel/Pascal/other
-  for functions, variables, classes), avg/max function length, type-hint ratio (params + returns),
-  docstring ratio (modules/classes/functions), import patterns (absolute vs relative, `from x import y`
-  vs `import x`, top libraries), try/except per KLOC + bare-except count, file count. Skips `.venv`,
-  `venv`, `node_modules`, `.git`, `build`, `dist`. Syntax errors counted, not fatal.
+- **metrics/** — `analyze_repo(repo_path) -> list[RepoMetrics]`: finds source files, groups them by
+  the analyzer registered for their extension (only `.py` in v1) and returns one result per language.
+  `LanguageAnalyzer` protocol: `analyze(repo_path, files) -> RepoMetrics`; the shared file search skips
+  `venv`, `node_modules`, `build`, `dist`, hidden folders and any folder with `pyvenv.cfg`.
+  `RepoMetrics` is a Pydantic model (JSON via `model_dump`). Python analyzer (`ast`): naming style
+  ratios (snake_case, single_word, camelCase, PascalCase, UPPER_CASE, other) for functions, variables
+  (once per file; parameters and `self.x` included) and classes; avg/max function length; type-hint
+  ratio (params, returns); docstring ratio (modules/classes/functions); import forms (`from` vs plain,
+  relative) and top standard/third-party libraries by file count; try blocks per 1000 non-blank lines
+  and bare-except count. Files that do not parse are listed in `unparsed_files`, not fatal.
 - **embedding.py** — `Embedder` wrapping `fastembed.TextEmbedding`; lazy model load; `embed(texts)` for
   cards, `embed_query(query)` for searches; `dim` (known without loading the model).
 - **store.py** — `HabitStore(client, embedder, collection)`: opening it creates the collection or
@@ -110,7 +115,7 @@ trailing text such as "Example (from the developer's code)"). The whole card tex
 | `get_style_profile(repo=None)` | Short per-category style summary from all cards |
 | `list_habits(category=None)` | List stored cards |
 | `delete_habit(id)` | Delete one card |
-| `analyze_metrics(repo_path)` | Static metrics as JSON |
+| `analyze_metrics(repo_path)` | Static metrics as JSON, one entry per language |
 
 Register with Claude Code:
 `claude mcp add codestyle-memory -- uv --directory <path> run codestyle-memory`
@@ -133,7 +138,8 @@ Stop after each stage: summary, how to test, commit message (EN + TR). Never com
   bad category, confidence out of range, Turkish-heading alias).
 - **2** — `embedding.py`, `store.py`, `tests/test_store.py` (`QdrantClient(":memory:")`, fake
   deterministic embedder for fast tests, one `slow` test with the real model).
-- **3** — `metrics/`, `tests/test_python_metrics.py` with fixture repo under `tests/fixtures/`.
+- **3** — `metrics/`, `tests/test_python_metrics.py` with fixture repo under
+  `tests/fixtures/sample_repo/` (deliberately messy, excluded from ruff).
 - **4** — `profile.py`, `server.py`, `tests/test_server.py`; README: `claude mcp add ...`.
 - **5** — two SKILL.md files; example cards in `habits/example/`.
 - **6** — End-to-end demo on the user's own Python repo: extract + ingest habits; same task with and

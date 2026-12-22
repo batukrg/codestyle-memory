@@ -1,7 +1,43 @@
 # İlerleme
 
-**Şu an: Aşama 2 tamamlandı — sıradaki iş: Aşama 3 (`metrics/`, `tests/test_python_metrics.py`,
-`tests/fixtures/` altında örnek repo).**
+**Şu an: Aşama 3 tamamlandı — sıradaki iş: Aşama 4 (`profile.py`, `server.py`,
+`tests/test_server.py`, README'ye `claude mcp add ...`).**
+
+---
+
+## Aşama 3 — Statik metrikler (2026-12-22)
+
+**Yapılanlar**
+- `metrics/__init__.py`: `analyze_repo(repo_path)` ve uzantıya göre analizör kaydı.
+- `metrics/base.py`: `RepoMetrics` ve alt modelleri, `LanguageAnalyzer` protokolü,
+  `find_source_files` (bağımlılık, derleme çıktısı, gizli klasör ve sanal ortamları atlar).
+- `metrics/python_metrics.py`: `PythonAnalyzer` (`ast`): isimlendirme, fonksiyon uzunluğu, type hint,
+  docstring, import ve hata yönetimi metrikleri. Söz dizimi hatalı dosyalar listelenir, analizi durdurmaz.
+- Örnek repo `tests/fixtures/sample_repo/`: bilerek düzensiz, bu yüzden ruff dışında bırakıldı.
+
+**Dosyalar**
+`src/codestyle_memory/metrics/*.py`, `tests/test_python_metrics.py`, `tests/fixtures/sample_repo/`,
+`tests/conftest.py`,
+`pyproject.toml`
+
+**Test durumu**
+`uv run pytest` 93/93 geçti (38 yeni); `ruff check` ve `ruff format --check` temiz. Analizör projenin
+kendi `src/` klasöründe çalıştırıldı.
+`tests/conftest.py` testlerden önce `CODESTYLE_` değişkenlerini temizler; testler terminaldeki ayarlardan
+etkilenmez (değişkenler ayarlıyken ve ayarlı değilken 93/93).
+
+**Plandan sapmalar**
+- İsim stillerine `single_word` ve `UPPER_CASE` eklendi (karar 19).
+- Kayıt `base.py` yerine `metrics/__init__.py`'de; analizör dosya listesini hazır alır (karar 21).
+
+**Bilinen sınırlar**
+- İç içe ve özel fonksiyonlar docstring oranına dahildir.
+- Bir kütüphanenin kendi koduyla aynı adı taşıyan üst seviye klasör veya dosya varsa o kütüphane
+  "kendi modülü" sayılır ve listede görünmez.
+
+**Commit önerisi**
+- EN: `feat: add ast-based Python style metrics analyzer with tests`
+- TR: "feat: ast tabanlı Python stil metrikleri analizörünü testleriyle ekle"
 
 ---
 

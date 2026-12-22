@@ -202,3 +202,40 @@ yükseltilirken bu kural tekrar kontrol edilmelidir.
 
 **Alternatifler:** `latest` (tekrarlanamaz kurulum); imajı digest ile sabitlemek (daha katı ama
 okunması zor); 1.20.x sunucuya inmek (gereksiz, mevcut veriyi eski sürümle açma riski).
+
+## 19. Tek kelimelik küçük harfli isimler ayrı sayılır (`single_word`)
+
+**Karar:** `user`, `path` gibi alt çizgisiz, tamamen küçük harfli isimler snake_case sayılmaz;
+`single_word` adlı ayrı bir grupta raporlanır. Büyük harfli sabitler de `UPPER_CASE` grubundadır.
+`__init__` gibi dunder isimler ve `_` hiç sayılmaz.
+
+**Neden:** `user` hem snake_case hem camelCase'e uyar, tercih hakkında bilgi vermez. Bunları
+snake_case saymak, camelCase kullanan birini de snake_case kullanıyormuş gibi gösterirdi. Dunder
+isimleri ise geliştirici değil Python belirler.
+
+**Alternatifler:** Hepsini snake_case saymak (yanıltıcı oran); tamamen yok saymak (isimlerin ne
+kadarının belirsiz olduğu görünmez).
+
+## 20. Değişken isimleri dosya başına bir kez sayılır
+
+**Karar:** Aynı değişken adı bir dosyada kaç kez atanırsa atansın bir kez sayılır. Parametreler ve
+`self.x` / `cls.x` atamaları dahildir; başka nesnelerin alanları (`other.fooBar = 1`) dahil değildir.
+
+**Neden:** Sık atanan bir `result` değişkeni oranları tek başına değiştirmemeli. Başka nesnelerin alan
+adlarını çoğu zaman başka bir kütüphane belirler.
+
+**Alternatifler:** Her atamayı saymak (tekrarlar baskın olur); her fonksiyon kapsamında ayrı saymak
+(daha kesin ama kapsam takibi gerektirir, kazancı küçük).
+
+## 21. Dosya taraması analizörlerin dışında, ortak
+
+**Karar:** Dosyaları `analyze_repo` bulur ve uzantısına göre analizöre verir:
+`analyze(repo_path, files)`. Dil başına bir `RepoMetrics` döner. Plandaki klasörlere ek olarak gizli
+klasörler ve `pyvenv.cfg` içeren (adı ne olursa olsun) sanal ortamlar da atlanır.
+
+**Neden:** Atlanacak klasörler tüm dillerde aynıdır; her analizörün bunu tekrar yazması gerekmez.
+`env` gibi farklı adlı bir sanal ortam taranırsa metrikler geliştiricinin değil, kütüphanelerin stilini
+gösterirdi.
+
+**Alternatifler:** Her analizörün kendi taraması (tekrar); `.gitignore` okumak (daha kapsamlı ama ek
+bağımlılık veya karmaşık kural yorumlama gerekir).
