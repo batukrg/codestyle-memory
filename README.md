@@ -3,6 +3,85 @@
 Learns a developer's coding habits (naming, structure, error handling, comments, testing,
 dependencies, formatting, patterns) and lets AI coding assistants follow them.
 
+## Kurulum
+
+Windows için. Claude Code'u açın ve şu cümleyi yapıştırın:
+
+```text
+https://github.com/batukrg/codestyle-memory reposunu, README'deki "Kurulum" bölümünün adımlarını sırayla izleyerek bilgisayarıma kur.
+```
+
+Docker, API anahtarı veya `.env` dosyası gerekmez: varsayılan gömülü mod verileri proje klasöründe tutar.
+Elle kurmak, denemek ve kaldırmak için: [docs/KURULUM.md](docs/KURULUM.md).
+
+### Claude Code'un izleyeceği adımlar
+
+Komutlar PowerShell içindir. Her kod bloğu tek başına çalışır; bloklar arasında değişkenler korunmaz.
+**Hiçbir şeyin üzerine yazma:** aynı adda klasör, MCP sunucusu veya skill varsa dur, kullanıcıya ne
+bulduğunu göster ve ne yapılacağını sor. Docker kurma, `.env` oluşturma.
+
+1. **git ve uv.** Önce kontrol et, yalnız eksik olanı kur:
+
+   ```powershell
+   if (-not (Get-Command git -ErrorAction SilentlyContinue)) { winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements }
+   if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { winget install --id astral-sh.uv -e --accept-source-agreements --accept-package-agreements }
+   ```
+
+   Yeni kurulan program bu oturumda bulunamazsa, onu kullanan blokların başına şu satırı ekle:
+
+   ```powershell
+   $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+   ```
+
+2. **Kalıcı bir klasöre klonla.** Skill'ler ve MCP sunucusu bu klasörden çalışır; geçici bir klasör seçme.
+   Kullanıcı başka bir yer isterse sonraki bloklardaki yolu da değiştir.
+
+   ```powershell
+   $repo = "$HOME\codestyle-memory"
+   if (Test-Path $repo) { "DUR: $repo zaten var, kullanıcıya sor" } else { git clone https://github.com/batukrg/codestyle-memory.git $repo }
+   ```
+
+3. **Bağımlılıkları kur.** Gerekirse uv, Python 3.12'yi de indirir.
+
+   ```powershell
+   uv sync --directory "$HOME\codestyle-memory"
+   ```
+
+4. **MCP sunucusunu ekle.** Tırnaklı `"--"` bilerek yazıldı; tırnaksız hâlini PowerShell yutabilir.
+
+   ```powershell
+   $repo = "$HOME\codestyle-memory"
+   claude mcp get codestyle-memory
+   if ($LASTEXITCODE -eq 0) { "DUR: bu adda bir MCP sunucusu var, kullanıcıya sor" } else { claude mcp add --scope user codestyle-memory "--" uv --directory $repo run codestyle-memory }
+   ```
+
+5. **İki skill'i bağla.** Bağlantı (junction) için yönetici izni gerekmez.
+
+   ```powershell
+   $repo = "$HOME\codestyle-memory"
+   $skills = "$HOME\.claude\skills"
+   New-Item -ItemType Directory -Force $skills | Out-Null
+   foreach ($name in "extract-coding-habits", "write-in-my-style") {
+       if (Test-Path "$skills\$name") { "DUR: $name adlı bir skill var, kullanıcıya sor" }
+       else { New-Item -ItemType Junction -Path "$skills\$name" -Target "$repo\.claude\skills\$name" }
+   }
+   ```
+
+6. **Kartları yükle ve örnek aramayla doğrula.** Betik `habits/` kartlarını kendisi yükler; ilk çalışmada
+   embedding modeli de indirilir. `Loaded 218 habit cards` satırı ve altında üç alışkanlık görünmeli.
+   Hugging Face'in `symlinks` ve `HF_TOKEN` uyarıları zararsızdır.
+
+   ```powershell
+   uv run --directory "$HOME\codestyle-memory" python scripts/demo_search.py "how to handle errors" --repo project-b
+   claude mcp list
+   ```
+
+   Listede `codestyle-memory` bağlı (`Connected`) görünmeli.
+
+7. **Kullanıcıya bildir.** Neyin nereye kurulduğunu özetle. MCP sunucusu ve skill'ler açık oturumda
+   görünmez: **Claude Code'u kapatıp yeni bir terminalde yeniden açması gerektiğini** söyle. İlk deneme
+   için [aynı görevi iki stille yazdırma](docs/KURULUM.md#aynı-görevi-iki-stille-yazdırma) bölümünü göster.
+
 ## How it works
 
 ```mermaid
@@ -84,6 +163,12 @@ uv sync                 # create .venv and install dependencies
 cp .env.example .env    # optional: adjust settings
 ```
 
+Try a search without an AI assistant; the cards in `habits/` are loaded if they are not stored yet:
+
+```bash
+uv run python scripts/demo_search.py "how to handle errors" --repo project-b
+```
+
 ### Qdrant modes
 
 | Mode | When | How |
@@ -144,13 +229,14 @@ The server talks to an AI assistant over stdio and offers seven tools:
 Run once, with the path of your own copy of this project:
 
 ```powershell
-claude mcp add --scope user codestyle-memory -- uv --directory C:\path\to\codestyle-memory run codestyle-memory
+claude mcp add --scope user codestyle-memory "--" uv --directory C:\path\to\codestyle-memory run codestyle-memory
 claude mcp list    # codestyle-memory should be listed as connected
 ```
 
 `--scope user` makes it available in every project. Start a new Claude Code session and type `/mcp`
-to see the tools. Settings are read from the `.env` file in this project's folder. The first search
-or ingest downloads the embedding model (about 130 MB). To remove the server:
+to see the tools. Keep the quotes around `--`: PowerShell drops a bare `--` when Claude Code was installed
+with npm. Settings are read from the `.env` file in this project's folder. The first search
+or ingest downloads the embedding model (about 65 MB). To remove the server:
 `claude mcp remove --scope user codestyle-memory`.
 
 A card is identified by its `source_repo` and `id` together, so two repos can both have a

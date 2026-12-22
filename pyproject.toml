@@ -32,7 +32,7 @@ packages = ["src/codestyle_memory"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["src", "tests"]
+src = ["src", "tests", "scripts"]
 extend-exclude = [
     "evaluation",  # evidence of the experiments, kept exactly as it was scored
     "habits",  # cards quote other projects' code; formatting would change the quoted style
@@ -60,6 +60,7 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]  # lets tests import the demo script
 addopts = "-ra --ignore=evaluation"  # the sample projects there have their own tests
 filterwarnings = [
     "ignore:Failed to obtain server version",  # from the unreachable-server test, on a thread

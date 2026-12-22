@@ -460,3 +460,17 @@ yanıltıcı olurdu.
 
 **Alternatifler:** Kaynağı `evaluation/projects/` altına kopyalamak (gereksiz üçüncü taraf kodu); git
 submodule (klonlamayı zorlaştırır); yalnız yüksek oranı yazmak.
+
+## 38. Kurulum adımları README'de, Claude Code'un izleyeceği biçimde durur
+
+**Karar:** Kurulum için ayrı bir betik yazılmadı. README'nin başındaki Türkçe bölüm, Claude Code'un sırayla
+çalıştıracağı PowerShell bloklarını içerir; elle kurulum `docs/KURULUM.md` dosyasındadır. Aynı adda klasör,
+MCP sunucusu veya skill varsa Claude durup sorar. `claude mcp add` komutunda ayraç `"--"` olarak tırnaklıdır.
+`scripts/demo_search.py`, aranan repo için (repo verilmezse hiç) kart yoksa `habits/` klasörünü yükler.
+
+**Neden:** Claude README'yi zaten okur ve her komuttan önce izin ister; kullanıcı ne yapıldığını görür.
+Claude Code npm ile kuruluysa `claude` bir `.ps1` dosyasıdır ve PowerShell tırnaksız `--` işaretini yutar.
+Betik kart varken yükleme yapmaz; böylece `delete_habit` ile silinen bir kart aramada geri gelmez.
+
+**Alternatifler:** `install.ps1` (çakışmada soru sormak zorlaşır, execution policy engeline takılabilir);
+Claude Code eklentisi olarak paketlemek (kurulum kolaylaşır ama bu ihtiyaç için fazla iş).

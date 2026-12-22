@@ -1,7 +1,7 @@
 # İlerleme
 
-**Şu an: Aşama 6 tamamlandı; planlanan bütün aşamalar (0-6) bitti.**
-Zorunlu bir sonraki iş yok. Olası devam işleri: [Gelecekte yapılabilecekler](#gelecekte-yapılabilecekler).
+**Şu an: planlanan bütün aşamalar (0-6) bitti; başka bilgisayara kurulum hazırlandı.**
+Sıradaki: commit ve push, sonra repoyu public yapmak (şu an private; hoca ancak o zaman klonlayabilir). Olası devam işleri: [Gelecekte yapılabilecekler](#gelecekte-yapılabilecekler).
 
 **Çalışan kurulum:** MCP sunucusu Docker'daki Qdrant'ı (`codestyle-qdrant`, `127.0.0.1:6333`) ve bu repodaki
 `habits/` klasörünü kullanıyor. Veritabanında 218 kart var: project-a 51, project-b 50, project-c 54,
@@ -15,6 +15,27 @@ tinydb 63.
 - Deneyleri tekrarlamak, bağımsız bir insana puanlatmak ve skill'siz düz istemle karşılaştırmak.
 - Kod yazma deneyini gerçek bir projenin kartlarıyla yapmak ve yazılan kodu çalıştırmak.
 - `analyze_metrics`'e Python dışında bir dil eklemek.
+
+---
+
+## Kurulum hazırlığı (tamamlandı, 2026-12-22)
+
+**Yapılanlar**
+- README'nin başına Türkçe "Kurulum" bölümü: yapıştırılacak istek ve Claude Code'un izleyeceği yedi adım
+  (karar 38). `claude mcp add` komutunda `"--"` tırnaklandı, model boyutu ölçülen değere (65 MB) düzeltildi.
+- `docs/KURULUM.md`: elle kurulum, testler, iki stille deneme, kart çıkarma, kaldırma.
+- `scripts/demo_search.py` ve `tests/test_demo_search.py` (7 test); `pyproject.toml`: `scripts` klasörü
+  pytest yoluna ve ruff `src` listesine eklendi.
+- Public öncesi tarama (13 commit, desen aramasıyla): şifre, anahtar, `.env` ve `C:\Users\...` yolu yok.
+  Commit'lerin yazar bilgisinde ad ve kişisel e-posta var; bazı belgelerde `C:\SchoolProjects\...` yolları
+  geçiyor. Geçmiş değiştirilmedi.
+
+**Test durumu**
+GitHub'dan alınan temiz klonda (yeni dosyalar kopyalanarak, boş model önbelleğiyle, `.env` olmadan):
+`uv sync`, 179/179 test, `demo_search` (218 kart yüklendi) ve belgedeki komutla başlatılan MCP sunucusu
+(7 araç, 218 kart) çalıştı. `claude mcp add` ve skill bağlama **çalıştırılmadı**; komutların söz dizimi ve
+bağlantı davranışı (deneme klasörlerinde) kontrol edildi. winget kurulumları ve iki stille yazdırma da
+denenmedi.
 
 ---
 

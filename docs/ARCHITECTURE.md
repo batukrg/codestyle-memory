@@ -37,6 +37,7 @@ codestyle-memory/
   .claude/skills/extract-coding-habits/SKILL.md
   .claude/skills/write-in-my-style/SKILL.md
   habits/                  # generated cards, one subfolder per source_repo
+  scripts/demo_search.py            # command-line search, loads the cards if needed
   tests/
   docs/                    # ARCHITECTURE, PROGRESS, DECISIONS, EVALUATION
   evaluation/              # evidence of the experiments (not linted, not tested, never edited)
