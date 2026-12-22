@@ -446,3 +446,17 @@ değiştirilmez. Karar 26'daki "anahtar repo dışında durur" kuralı yalnız d
 
 **Alternatifler:** Anahtarı dışarıda bırakmak (puanlar denetlenemez); ayrı bir kanıt reposu (kod ile
 sonuçların bağı zayıflar).
+
+## 37. TinyDB'nin kaynağı kopyalanmaz, sonucu iki ölçüyle verilir
+
+**Karar:** Açık kaynak denemesi (karar 26) TinyDB ile yapıldı. Kaynak kod repoya alınmadı; adresi, incelenen
+commit ve MIT lisans bildirimi `THIRD_PARTY_NOTICES.md` dosyasındadır. Sonuç "kart doğruluğu" olarak, resmi
+(54/63) ve katı (45/63) ölçüyle birlikte yazılır.
+
+**Neden:** Commit hash'i kanıtı tekrar bulmaya yeter. Kartlar koddan alıntı içerdiği için lisans bildirimi
+gerekir; bildirim `habits/` altında `.md` olsaydı `ingest_habits` onu hatalı kart sayardı. Cevap anahtarı
+olmadığından bulma oranı hesaplanamaz. Kapsamını yazmayan 9 kart sonucu belirgin değiştirdiği için tek rakam
+yanıltıcı olurdu.
+
+**Alternatifler:** Kaynağı `evaluation/projects/` altına kopyalamak (gereksiz üçüncü taraf kodu); git
+submodule (klonlamayı zorlaştırır); yalnız yüksek oranı yazmak.

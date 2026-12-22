@@ -40,7 +40,7 @@ codestyle-memory/
   tests/
   docs/                    # ARCHITECTURE, PROGRESS, DECISIONS, EVALUATION
   evaluation/              # evidence of the experiments (not linted, not tested, never edited)
-  docker-compose.yml, pyproject.toml, README.md, CLAUDE.md
+  docker-compose.yml, pyproject.toml, README.md, CLAUDE.md, THIRD_PARTY_NOTICES.md
 ```
 
 ## Habit card format
@@ -173,7 +173,8 @@ Stop after each stage: summary, how to test, commit message (EN + TR). Never com
   extracted in clean sessions, then the number of rules found was measured. A third synthetic project
   (C, with two traps) was added because v2 of the skill was tuned on A and B. Same task with and
   without the skill; results in README and EVALUATION. The keys and all evidence are now in
-  `evaluation/`. Not done yet: the open-source project and the demo scenario in README.
+  `evaluation/`. The open-source project is TinyDB; it has no answer key, so only the accuracy of its
+  cards was measured, and its source is not copied here. The demo scenario is in README. Done.
 
 ## Verification (every stage)
 

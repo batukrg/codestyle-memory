@@ -1,6 +1,6 @@
 # Değerlendirme
 
-Bu belge iki soruyu ölçer:
+Bu belge iki soruya yanıt arar:
 
 1. `extract-coding-habits` skill'i bir projenin kod stilini ne kadar doğru buluyor?
 2. `write-in-my-style` skill'iyle yazılan kod bu stile uyuyor mu?
@@ -18,12 +18,20 @@ Bu belge iki soruyu ölçer:
 | A kartlarıyla | 10/10 | 0/10 |
 | B kartlarıyla | 0/10 | 9/10 |
 
-Bu rakamlar küçük ve sentetik bir örneklemden, her deneme bir kez çalıştırılarak elde edildi. **v1 ile
+| Gerçek proje (TinyDB, 63 kart) | Doğru kart |
+|---|---|
+| Kartların kendi kapsamıyla (resmi ölçü) | 54/63 (%85,7) |
+| Katı ölçüyle | 45/63 (%71,4) |
+
+TinyDB için cevap anahtarı yoktur; bu satırlar **bulma oranı değil, kart doğruluğudur**
+(bkz. [Deney 5](#deney-5-gerçek-bir-açık-kaynak-proje-tinydb)).
+
+İlk iki tablodaki rakamlar küçük ve sentetik bir örneklemden, her deneme bir kez çalıştırılarak elde edildi. **v1 ile
 v2'nin yanlış kart oranları doğrudan karşılaştırılamaz**, çünkü farklı yorumla hesaplandılar. Rakamları
 kullanmadan önce [Genel sınırlılıklar](#genel-sınırlılıklar) bölümü okunmalıdır.
 
 Kanıtlar (cevap anahtarları, ayrıntılı puanlamalar, örnek projeler, v1 kartları, yazılan kod)
-[`evaluation/`](../evaluation/README.md) klasöründe, v2 kartları `habits/` altındadır. Bütün denemeler
+[`evaluation/`](../evaluation/README.md) klasöründe, v2 kartları `habits/` altındadır. Deney 1-4
 Opus 5.6 (medium) ile yapıldı.
 
 # Deney 1: Çıkarma, v1 (project-a ve project-b)
@@ -289,6 +297,63 @@ Ayrıntılar: `evaluation/results/results-write.md`; kod: `evaluation/written-co
 - B'de yarım kalan iki kural: B4 (iki hata print edilmeden yutuluyor) ve B7 (`os.path` yalnız testlerde).
 - Kod yalnız okunarak puanlandı, çalıştırılmadı. Bu deney stili ölçer, kodun doğruluğunu ölçmez.
 
+# Deney 5: Gerçek bir açık kaynak proje (TinyDB)
+
+Önceki projeler sentetikti. Skill bu kez başkalarının yazdığı gerçek bir projede, TinyDB'de denendi ve 63
+kart çıkardı. Kartlar: `habits/tinydb/`; ayrıntılı puanlama: `evaluation/results/results-tinydb.md`.
+
+- **Kaynak:** <https://github.com/msiemens/tinydb>
+- **İncelenen commit:** `8acf76cc753a0a2d9d7e607de0a921f905800453`
+- **Lisans:** MIT. Kaynak kod bu repoya kopyalanmadı; kartlarda kısa alıntılar olduğu için lisans bildirimi
+  [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) dosyasındadır.
+
+### Ne ölçüldü?
+
+TinyDB'nin stil kuralları önceden yazılmadı, yani **cevap anahtarı yok**. Bu yüzden ölçülen şey bulma oranı
+değil, **kart doğruluğudur**: yazılan kartların kaçını kod doğruluyor? Skill'in kaç alışkanlığı kaçırdığı bu
+sayılardan anlaşılmaz ve sonuç, sentetik projelerin 10 üzerinden bulma puanıyla karşılaştırılamaz.
+
+63 kart, `tinydb/` paketi ve `tests/` tamamen okundu; sayılabilen iddialar `ast` ve `tokenize` ile yeniden
+sayıldı.
+
+| Ölçü | Doğru | Yanlış |
+|---|---|---|
+| **Resmi:** `testing` dışındaki kartlar yalnız `tinydb/` paketine göre | **54/63 (%85,7)** | 9/63 (%14,3) |
+| **Katı:** kapsamını yazmayan kartlara testler de karşı örnek sayılır | **45/63 (%71,4)** | 18/63 (%28,6) |
+
+İki ölçünün farkı 9 karttır. Bu kartların kanıtı yalnız paketten geliyor ve pakette doğrular, ama "yalnız
+paket" demiyorlar; testlerde karşı örnekleri var. Kartı okuyan asistan bu sınırı göremediği için katı ölçü
+de önemlidir.
+
+Resmi ölçüdeki 9 yanlış kartın 8'inde ana fikir doğru, bir ayrıntı yanlış; çoğunda kartın yazmadığı bir
+karşı örnek var. Birinde (`dependencies-005`) ana fikrin kanıtı yetersiz: gösterilen üç satır tek bir `if`
+bloğunda. Tekrar kart yok.
+
+Değerlendirici, hiçbir karta girmeyen 7 alışkanlık da not etti. Bu liste eksiksiz olmadığı için bulma oranı
+hesaplamaya yetmez.
+
+### Geliştiricinin göz kontrolü
+
+Rastgele seçilen 3 kartı geliştirici komutlarla kendisi de kontrol etti; üçü de tuttu.
+
+| Kart | Neye bakıldı |
+|---|---|
+| `structure-004` | Yerleşik generic tiplerin kullanımı |
+| `formatting-007` | `return` öncesi boş satır; yalnız 2 yere bakıldı |
+| `testing-007` | Yalnız `parametrize` kısmı; assert'lerin gruplanması kontrol edilmedi |
+
+Bu **küçük bir göz kontrolüdür**, bağımsız bir puanlama değildir. 63 karttan 3'ü, ikisi de kısmen kontrol
+edildi; yukarıdaki oranları doğrulamaz.
+
+### Bu deneyin sınırları
+
+- Tek proje, tek çıkarma ve tek değerlendirici.
+- Yanlışların çoğu tek bir karşı örneğe dayanıyor. Dört kartta karar tartışmalıydı ve kurala göre yanlış
+  sayıldı.
+- TinyDB herkese açık, bilinen bir projedir. Model onu eğitim verisinden tanıyor olabilir; bunun etkisi
+  ölçülmedi.
+- TinyDB kartlarıyla kod yazma denenmedi.
+
 # Genel sınırlılıklar
 
 - **v2, A ve B'ye bakılarak düzeltildi.** v1'in bu projelerdeki eksikleri bilinerek değiştirilen bir skill'in
@@ -301,12 +366,14 @@ Ayrıntılar: `evaluation/results/results-write.md`; kod: `evaluation/written-co
 - **Her deneme tek sefer yapıldı.** Sonuçların tekrarda ne kadar değiştiği bilinmiyor; küçük farklar rastlantı
   olabilir.
 - **Örnek projeleri de puanlamayı da Claude yaptı.** Aynı model ailesi kodu yazdı, kartları çıkardı ve
-  puanladı; ortak eğilimler sonucu olduğundan iyi gösterebilir. Bağımsız bir insan puanlaması yok.
+  puanladı; ortak eğilimler sonucu olduğundan iyi gösterebilir. Bağımsız bir insan puanlaması yok;
+  geliştiricinin 3 TinyDB kartına bakması bunun yerini tutmaz.
 - **Kör puanlamanın sınırı:** Adlar gizliydi, ama kodun stili hangi kartların kullanıldığını belli eder.
 - **Karşılaştırma eksik:** Çıkarma, skill olmadan düz bir istemle denenmedi. Yazma deneyinde de skill, stil
   kurallarının doğrudan isteme yazılmasıyla karşılaştırılmadı.
 - **Ölçek doldu:** v2 üç projede de 10/10 aldı; bu ölçek daha iyi bir skill'i artık ayırt edemez.
-- **Küçük, sentetik ve yalnız Python:** Üç küçük proje, 30 kural ve tek bir yazma görevi. Kurallara tutarlı
-  uyacak biçimde yazıldılar; gerçek, düzensiz kodla deneme (karar 26) yapılmadı.
+- **Küçük, çoğu sentetik ve yalnız Python:** Üç küçük sentetik proje, 30 kural ve tek bir yazma görevi.
+  Bu projeler kurallara tutarlı uyacak biçimde yazıldı. Gerçek kodla tek deneme TinyDB'dir; orada da yalnız
+  kart doğruluğu ölçüldü.
 - **Yorum payı:** Bazı kararlar tartışmaya açık; her sonuç dosyası bunları ya da kullandığı yorumu yazıyor.
   Örneğin C'de sıkı uygulanan bir ölçüt gevşetilse yanlış kart 10 yerine 7 olurdu.

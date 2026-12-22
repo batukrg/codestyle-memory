@@ -12,7 +12,7 @@ flowchart LR
     subgraph learn [Learn the style]
         metrics["analyze_metrics<br/>(Python ast)"]
         extract["extract-coding-habits<br/>(Claude Code skill)"]
-        cards["Habit cards<br/>habits/&lt;repo&gt;/*.md"]
+        cards["Habit cards<br/>habits/#lt;repo#gt;/*.md"]
     end
 
     subgraph memory [Store]
@@ -57,8 +57,19 @@ project-c also contained two topics without a clear preference; no rule was inve
 | with project-a's cards | **10 / 10** | 0 / 10 |
 | with project-b's cards | 0 / 10 | **9 / 10** |
 
-Read these numbers with care: every experiment ran once, Claude wrote the sample projects and also did
-the scoring, and v2 was tuned after seeing the v1 results on A and B. Method, v1's wrong cards and all
+The skill was also tried on a real open-source project, [TinyDB](https://github.com/msiemens/tinydb):
+
+| TinyDB, 63 cards | Correct cards |
+|---|---|
+| Non-testing cards judged against the package only | **54 of 63 (85.7%)** |
+| Strict: tests also count against cards that do not state their scope | **45 of 63 (71.4%)** |
+
+TinyDB has no answer key, so this is the accuracy of the cards that were written, not the share of habits
+that were found. TinyDB's source is not included here; the commit analyzed and its MIT license are in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Read these numbers with care: every experiment ran once, Claude wrote the synthetic projects and also
+did the scoring, and v2 was tuned after seeing the v1 results on A and B. Method, v1's wrong cards and all
 limitations: [docs/EVALUATION.md](docs/EVALUATION.md) (Turkish). Evidence: [evaluation/](evaluation/README.md).
 
 ## Requirements
@@ -190,6 +201,52 @@ To undo step 2, delete only the links: `(Get-Item "$HOME\.claude\skills\<name>")
 /extract-coding-habits                      # learn from the current project
 /write-in-my-style add a CSV export         # write code using the stored habits
 ```
+
+## Five-minute demo
+
+The same request is given twice, once with project-a's cards and once with project-b's. The two projects
+have opposite styles, so the difference is easy to see.
+
+**Before the audience arrives**
+
+1. Install the MCP server and both skills [for every project](#use-the-skills-in-every-project). For the
+   dashboard step, use [server mode](#qdrant-modes): set the URL in `.env` and run `docker compose up -d`.
+2. In Claude Code, ask: `Ingest the habit cards from the default folder.` This also downloads the
+   embedding model. `list_habits` should then show `project-a`, `project-b`, `project-c` and `tinydb`.
+3. Create two empty folders **outside** this repository and open Claude Code in each. Inside this
+   repository its own `CLAUDE.md` and ruff settings would override the cards.
+4. Rehearse once: how long Claude takes to write the code varies.
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00 | The diagram in [How it works](#how-it-works) | AI assistants write average code; this project teaches them one developer's style. |
+| 0:45 | `habits/project-b/error_handling-001.md`, then the `habits` collection at <http://localhost:6333/dashboard> | A habit is a readable file with a rule, an example and evidence. Qdrant makes it searchable by meaning. |
+| 1:30 | Send the two prompts below, one in each window | Same task, different developer. |
+| 2:00 | While they run: `habits/project-a/error_handling-002.md` next to project-b's card | One raises its own exceptions, the other prints and returns `None`. |
+| 3:00 | Both results side by side, and the "Applied habits" line | Point out the differences listed below. |
+| 4:00 | The tables in [Results](#results) | Without the skill the code followed 0 of B's 10 rules, with B's cards 9. On TinyDB 54 of 63 cards were correct, 45 by the strict measure. |
+| 4:40 | [Limitations](docs/EVALUATION.md#genel-sınırlılıklar) | Small samples, single runs, and Claude did the scoring. |
+
+```text
+/write-in-my-style Use the habits of project-a. Write notes.py with a function that loads notes from a JSON file and one that finds the notes containing a word. A missing file is an error.
+```
+
+```text
+/write-in-my-style Use the habits of project-b. Write notes.py with a function that loads notes from a JSON file and one that finds the notes containing a word. A missing file is an error.
+```
+
+What the cards ask for:
+
+| | project-a | project-b |
+|---|---|---|
+| Function names | `snake_case` | `camelCase` |
+| Errors | project exceptions | `print` and return `None` |
+| Files | `pathlib` | `os.path` |
+| Strings | double quotes, f-strings | single quotes, `%` |
+| Type hints and docstrings | yes | no |
+
+**If the live run is slow or fails**, show the saved outputs of the writing experiment instead:
+`evaluation/written-code/with-a/watchlist.py` and `evaluation/written-code/with-b/movies.py`.
 
 ## Development
 

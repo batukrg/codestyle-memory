@@ -1,12 +1,43 @@
 # İlerleme
 
-**Şu an: Aşama 6 — sentetik projelerle deneyler bitti, belgelendi; kanıtlar `evaluation/` altında.**
-Sıradaki iş: açık kaynak projeyle denemenin (karar 26) yapılıp yapılmayacağına karar vermek ve README'ye
-demo senaryosunu eklemek.
+**Şu an: Aşama 6 tamamlandı; planlanan bütün aşamalar (0-6) bitti.**
+Zorunlu bir sonraki iş yok. Olası devam işleri: [Gelecekte yapılabilecekler](#gelecekte-yapılabilecekler).
+
+**Çalışan kurulum:** MCP sunucusu Docker'daki Qdrant'ı (`codestyle-qdrant`, `127.0.0.1:6333`) ve bu repodaki
+`habits/` klasörünü kullanıyor. Veritabanında 218 kart var: project-a 51, project-b 50, project-c 54,
+tinydb 63.
+
+## Gelecekte yapılabilecekler
+
+- Kartın kapsamını (yalnız paket, yalnız testler) zorunlu yazdırmak; TinyDB'de iki ölçünün farkı buradan
+  geliyor.
+- Yazılmamış karşı örnekleri azaltmak: v2'nin denendiği dört projede de görülen bir kart hatası.
+- Deneyleri tekrarlamak, bağımsız bir insana puanlatmak ve skill'siz düz istemle karşılaştırmak.
+- Kod yazma deneyini gerçek bir projenin kartlarıyla yapmak ve yazılan kodu çalıştırmak.
+- `analyze_metrics`'e Python dışında bir dil eklemek.
 
 ---
 
-## Aşama 6 — Uçtan uca demo (sürüyor)
+## Aşama 6 — Uçtan uca demo (tamamlandı, 2026-12-22)
+
+**Yapılanlar: TinyDB ve kapanış (2026-12-22)**
+- TinyDB'den 63 kart çıkarıldı (`habits/tinydb/`). Doğru kart: 54/63 (%85,7), katı ölçüyle 45/63 (%71,4).
+  Cevap anahtarı olmadığı için bu bulma oranı değil, kart doğruluğudur (karar 37).
+- Geliştirici rastgele 3 kartı komutlarla kontrol etti, üçü de tuttu; küçük bir göz kontrolü, ikisi kısmi.
+- `evaluation/results/results-tinydb.md`; `docs/EVALUATION.md` içinde Deney 5.
+- `THIRD_PARTY_NOTICES.md`: TinyDB'nin adresi, incelenen commit ve MIT bildirimi. Kaynak kod kopyalanmadı.
+- README: TinyDB sonucu, diyagramda `habits/<repo>/*.md` düzeltmesi, 5 dakikalık demo senaryosu.
+- MCP sunucusu artık Docker'daki Qdrant'ı ve bu repodaki `habits/` klasörünü kullanıyor.
+
+**Dosyalar (kapanış)**
+`habits/tinydb/`, `evaluation/{README.md,results/results-tinydb.md}`, `THIRD_PARTY_NOTICES.md`, `README.md`,
+`docs/{EVALUATION,PROGRESS,DECISIONS,ARCHITECTURE}.md`
+
+**Test durumu (kapanış)**
+Kod değişmedi. `pytest` 172/172 geçti (`slow` dahil); `ruff check` ve `ruff format --check` temiz.
+`habits/` altındaki 218 kart parser ile hatasız okundu; MCP sunucusunun `habits/` klasörünü kullandığı ve
+Docker'daki Qdrant'ta 218 kart olduğu ayrıca kontrol edildi. Demo senaryosu baştan sona denenmedi, süreler
+tahminidir. Diyagram düzeltmesinin görünümü tarayıcıda kontrol edilmedi.
 
 **Yapılanlar: deneylerin belgelenmesi (2026-12-22)**
 - Sonuçlar (her deneme bir kez, Opus 5.6 medium):
@@ -81,19 +112,14 @@ Bu adımda kod değişmedi. `uv run pytest -m "not slow"` 142/142 geçti (2 `slo
 **Bilinen sınırlar**
 - Cevap anahtarları repoda olduğu için A, B ve C ile yapılacak yeni çıkarma temiz olmaz; yeni ölçüm yeni
   proje ister.
-- `.env` hâlâ deneyin ayrı klasörünü (`codestyle-eval-v2`) gösteriyor. MCP sunucusunun bu repodaki
-  `habits/` klasörünü kullanması için iki yol ayarı kaldırılmalı, kartlar `ingest_habits` ile yüklenmeli.
-  `.qdrant_data/` içinde v1 kartları duruyorsa önce silinmeli; v2'de karşılığı olmayan id'ler orada kalır.
+- MCP sunucusu Docker'a bağlı: `codestyle-qdrant` çalışmıyorsa kart araçları hata verir. Gömülü modun
+  `.qdrant_data/` klasörü ayrı bir veritabanıdır ve güncel olmayabilir.
 - `strings` yalnız metin sabitlerini görür; değişkende tutulan biçim metinleri sayılmaz.
 - Confidence tablosunun eşikleri deneyle bulunmadı.
 
-**Kalanlar**
-- Küçük bir açık kaynak projeyle deneme (karar 26); yapılmadı.
-- README: demo senaryosu.
-
 **Commit önerisi**
-- EN: `docs: add v2, project-c and code-writing evaluation results with evidence`
-- TR: "docs: v2, project-c ve kod yazma deneylerinin sonuçlarını kanıtlarıyla ekle"
+- EN: `docs: add TinyDB evaluation and demo scenario, complete stage 6`
+- TR: "docs: TinyDB değerlendirmesini ve demo senaryosunu ekle, aşama 6'yı tamamla"
 
 ---
 
