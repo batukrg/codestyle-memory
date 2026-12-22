@@ -1,7 +1,51 @@
 # İlerleme
 
-**Şu an: Aşama 5 tamamlandı — sıradaki iş: Aşama 6 (sentetik A/B projeleri ve bir açık kaynak projeyle
-uçtan uca demo, karar 26).** Skill'ler henüz hiçbir repoda çalıştırılmadı.
+**Şu an: Aşama 6 sürüyor — ilk çıkarma deneyi (v1) bitti ve belgelendi (`docs/EVALUATION.md`).**
+Sıradaki iş: v1 bulgularına göre `extract-coding-habits` skill'inde nelerin değişeceğine karar vermek.
+Skill henüz değiştirilmedi.
+
+---
+
+## Aşama 6 — Uçtan uca demo (sürüyor)
+
+**Yapılanlar: v1 çıkarma deneyi (2026-12-22)**
+- İki sentetik projeden 25'er kart çıkarıldı ve repo dışındaki cevap anahtarıyla puanlandı:
+
+  | | project-a | project-b |
+  |---|---|---|
+  | Bulma puanı (/10) | 8,5 | 9,5 |
+  | Yanlış kart | 7/25 (%28) | 3/25 (%12) |
+
+- `docs/EVALUATION.md`: kurulum, puanlama, sonuçlar, kısmen bulunan kurallar, yanlış kartlar, sınırlılıklar.
+- `habits/project-a/` ve `habits/project-b/` v1 kanıtıdır; değiştirilmez.
+- `pyproject.toml`: `habits/` ruff dışında bırakıldı. `ruff format` markdown içindeki kodu da biçimlendiriyor;
+  13 kartın alıntılarını (ör. tek tırnakları) değiştirecekti.
+
+**Dosyalar**
+`docs/EVALUATION.md`, `docs/PROGRESS.md`, `pyproject.toml`, `habits/project-a/*.md`, `habits/project-b/*.md`.
+Repo dışında: `C:\SchoolProjects\codestyle-demo\` (projeler), `C:\SchoolProjects\codestyle-answer-key\`
+(cevap anahtarı ve ayrıntılı sonuçlar; repoya kopyalanmaz).
+
+**Test durumu**
+Bu adımda kod değişmedi. `uv run pytest -m "not slow"` 142/142 geçti (2 `slow` test çalıştırılmadı);
+`ruff check` ve `ruff format --check` temiz. 50 kartın hepsi parser ile hatasız okundu.
+
+**Bilinen sınırlar**
+- Skill'deki örnek kart A5'in sonucuna sızmış olabilir.
+- Skill "olağan" alışkanlıkları (snake_case, çift tırnak) ve standart araçlar arasındaki seçimi (`pathlib`,
+  `os.path`) yazmıyor.
+- v1 kartları ve EVALUATION.md repodayken aynı projelerle yapılacak yeni çıkarma temiz olmaz; oturum
+  bunları görmemeli.
+
+**Kalanlar**
+- Skill'in düzeltilmesi ve yeniden ölçülmesi.
+- Küçük bir açık kaynak projeyle deneme (karar 26).
+- Aynı görevin `write-in-my-style` ile ve onsuz yapılıp karşılaştırılması.
+- README: diyagram, kullanım, demo senaryosu.
+
+**Commit önerisi**
+- EN: `docs: add v1 habit extraction evaluation with project-a and project-b cards`
+- TR: "docs: v1 alışkanlık çıkarma değerlendirmesini project-a ve project-b kartlarıyla ekle"
 
 ---
 

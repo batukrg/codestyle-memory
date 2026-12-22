@@ -33,7 +33,10 @@ packages = ["src/codestyle_memory"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
-extend-exclude = ["tests/fixtures/sample_repo"]  # deliberately messy input for the metrics tests
+extend-exclude = [
+    "habits",  # cards quote other projects' code; formatting would change the quoted style
+    "tests/fixtures/sample_repo",  # deliberately messy input for the metrics tests
+]
 
 [tool.ruff.lint]
 select = [
