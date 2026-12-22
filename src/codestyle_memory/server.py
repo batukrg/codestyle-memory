@@ -226,7 +226,8 @@ def get_habits_dir() -> str:
     """Return the absolute path of the folder where habit card files are kept.
 
     Call this before writing habit cards, from any project: the cards of a repository belong in the
-    subfolder named after its source_repo. The folder may not exist yet.
+    subfolder named after its source_repo, or in _github/<source_repo> if the repository was given
+    as a GitHub link. The folder may not exist yet.
     """
     return str(get_settings().habits_dir.resolve())
 

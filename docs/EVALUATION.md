@@ -34,6 +34,9 @@ Kanıtlar (cevap anahtarları, ayrıntılı puanlamalar, örnek projeler, v1 kar
 [`evaluation/`](../evaluation/README.md) klasöründe, v2 kartları `habits/` altındadır. Deney 1-4
 Opus 5.6 (medium) ile yapıldı.
 
+**Sürüm:** Bütün deneyler GitHub linkiyle çalışma özelliğinden (kararlar 39-41) önceki sürümle, yerel
+klasörlerde yapıldı. Kart çıkarma kuralları ve confidence tablosu o özellikle değişmedi; linkten çıkarma ölçülmedi.
+
 # Deney 1: Çıkarma, v1 (project-a ve project-b)
 
 Skill, project-a'da 10 üzerinden **8,5**, project-b'de **9,5** puan aldı. Hiçbir kural tamamen

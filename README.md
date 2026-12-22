@@ -120,7 +120,9 @@ flowchart LR
 ## Results
 
 Measured on three small synthetic Python projects whose style rules were written down beforehand
-(10 rules each). "v2" is the current version of the extraction skill.
+(10 rules each). "v2" is the second version of the extraction skill. **All results predate the GitHub link
+feature** and used local folders. That feature did not change the card rules or the confidence table, but
+extraction from a link has not been evaluated.
 
 | Extraction | project-a | project-b | project-c |
 |---|---|---|---|
@@ -246,8 +248,8 @@ A card is identified by its `source_repo` and `id` together, so two repos can bo
 
 | Skill | What it does |
 |-------|--------------|
-| `extract-coding-habits` | Analyzes a repository, writes habit cards and stores them |
-| `write-in-my-style` | Looks up the habits of one repository and writes code that follows them |
+| `extract-coding-habits` | Analyzes a local repository or a GitHub link, writes habit cards and stores them |
+| `write-in-my-style` | Looks up the habits of one repository, or of a GitHub link, and writes code that follows them |
 
 Both live in `.claude/skills/`, so they work in this project right away.
 
@@ -257,6 +259,7 @@ analyzed repository is not changed. Set `CODESTYLE_HABITS_DIR` in `.env` to keep
 
 > Cards contain excerpts of the analyzed code. `habits/` is not ignored by git, so check it before
 > committing, or point `CODESTYLE_HABITS_DIR` outside this repository when analyzing private code.
+> Only cards from GitHub links (`habits/_github/`) are ignored.
 
 ### Use the skills in every project
 
@@ -287,6 +290,27 @@ To undo step 2, delete only the links: `(Get-Item "$HOME\.claude\skills\<name>")
 /extract-coding-habits                      # learn from the current project
 /write-in-my-style add a CSV export         # write code using the stored habits
 ```
+
+### Learn from a GitHub link
+
+```text
+/extract-coding-habits https://github.com/owner/project
+/write-in-my-style Use the habits of owner-project. Add a CSV export.
+```
+
+Or in one step: `/write-in-my-style Write a CSV export in the style of https://github.com/owner/project`.
+Cards are extracted first if there are none; the code goes into the project you have open.
+
+- The newest commit of the default branch is cloned (`--depth 1`) into the system's temporary folder and
+  deleted when the work ends, also after an error. A small tested script does both:
+  `.claude/skills/extract-coding-habits/scripts/github_repo.py`. It needs `git` and `uv`.
+- The skill tells Claude to treat the downloaded code as untrusted data: nothing in it is run, and
+  instructions in its files are not followed.
+- `source_repo` is `owner-project` in lowercase, so projects with the same name stay apart. The evidence
+  links to the exact lines of the analyzed commit.
+- The cards go to `habits/_github/<source_repo>/`. Git ignores that folder; `ingest_habits` loads it.
+- If the repository already has cards, Claude asks whether to refresh or to use them.
+- Links to a branch or file are rejected. Private repositories work only if git can already access them.
 
 ## Five-minute demo
 

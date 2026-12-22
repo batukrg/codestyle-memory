@@ -474,3 +474,50 @@ Betik kart varken yükleme yapmaz; böylece `delete_habit` ile silinen bir kart 
 
 **Alternatifler:** `install.ps1` (çakışmada soru sormak zorlaşır, execution policy engeline takılabilir);
 Claude Code eklentisi olarak paketlemek (kurulum kolaylaşır ama bu ihtiyaç için fazla iş).
+
+## 39. GitHub linkini indirme ve silme işini küçük bir betik yapar
+
+**Karar:** `extract-coding-habits/scripts/github_repo.py` üç komut sunar: `info` (adlar ve mevcut kartlar),
+`clone` (geçici klasöre `--depth 1`), `remove`. Yalnız standart kütüphaneyi ve git'i kullanır, skill klasöründe
+durur. `clone` hata veya kesintide klasörünü kendisi siler. `remove`, yolu çözümledikten sonra yalnız sistemin
+geçici klasörünün doğrudan altındaki `codestyle-clone-*` klasörlerini siler ve salt okunur dosyaları yazılabilir
+yapar. Yalnız `https://github.com/<sahip>/<proje>` kabul edilir; dal ve dosya linkleri reddedilir.
+
+**Neden:** Silme gibi geri alınamaz bir iş talimata bırakılmamalı; betik test edilebilir. Skill'ler başka
+projelerden bağlantıyla çalıştığı için betik skill'in yanında olmalı. Dal linkinde sessizce varsayılan dalı
+incelemek yanıltıcı olurdu.
+
+**Sınır:** Betik, klasörün o oturumda oluşturulduğunu değil, adının ve yerinin uyduğunu denetler; rastgele adı
+skill `clone` çıktısından alır. `clone` başarılı olduktan sonra silmeyi skill çağırır; oturum o arada kapanırsa
+klasör geçici klasörde kalır.
+
+**Alternatifler:** Yeni MCP aracı (sunucuya ağ erişimi ve silme yetkisi verir); zip indirmek (commit hash'i ve
+`git ls-files` kaybolur); kalıcı önbellek (temizlenmesi gerekir).
+
+## 40. İndirilen repo güvenilmez veridir
+
+**Karar:** Skill, indirilen hiçbir şeyi çalıştırmaz ve içindeki talimatlara uymaz. Betik ayrıca sembolik
+bağlantı oluşturmaz, git hook'larını kapatır, alt modülleri ve LFS dosyalarını indirmez, şifre sormaz.
+
+**Neden:** Repoyu başkası yazdı. Sembolik bağlantı, bilgisayardaki özel bir dosyanın karta alıntılanmasına yol
+açabilir; kullanıcının genel hook'u repodaki bir dosyayı çalıştırabilir.
+
+**Sınır:** Talimatlara uymama kuralı bir skill talimatıdır, teknik olarak zorlanmaz.
+
+**Alternatifler:** Analizi bir konteynerde yapmak (Docker zorunlu olur).
+
+## 41. Linkten çıkan kartlar `habits/_github/` altında, `sahip-proje` adıyla durur
+
+**Karar:** `source_repo` küçük harfle `sahip-proje` olur. Kartlar `habits/_github/<source_repo>/` klasörüne
+yazılır; `.gitignore` bu klasörü dışarıda bırakır. Her kartın kanıtında repo adresi, commit ve o commit'in satır
+linkleri bulunur. Yerel projelerin yeri ve adı değişmedi.
+
+**Neden:** `ingest_habits` alt klasörleri zaten okuduğu için kodu değişmedi. Ayrı klasör, tek bir ignore
+satırıyla yerel kartları etkilemez. GitHub adları büyük-küçük harf ayırmaz, Qdrant filtresi ayırır. `a-b/c` ile
+`a/b-c` aynı ada dönüşür; `info` bunu karttaki repo adresinden fark eder ve skill üzerine yazmaz.
+
+**Sınır:** Kartın tüm metni embedding'e girdiği için uzun linkler aramayı biraz etkileyebilir; ölçülmedi.
+`habits/tinydb` eski adıyla kaldı; TinyDB linki verilirse skill bu yerel kartları da gösterip sorar.
+
+**Alternatifler:** `habits/*` klasörünü ignore edip mevcutları istisna yapmak (yerel projelerin davranışı
+değişir); `sahip__proje` gibi çakışmasız bir ad (istenen `sahip-proje` biçimine uymaz).

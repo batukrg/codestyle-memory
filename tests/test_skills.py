@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import github_repo
 from codestyle_memory.models import Category
 from codestyle_memory.parser import parse_card
 from test_server import TOOL_NAMES
@@ -27,6 +28,26 @@ def test_frontmatter_and_tool_names(name):
     mentioned = set(re.findall(r"`(\w+_(?:habits?|metrics|profile|dir))\b", text))
     assert mentioned
     assert mentioned <= TOOL_NAMES
+
+
+@pytest.mark.parametrize("name", ["extract-coding-habits", "write-in-my-style"])
+def test_script_commands_match_the_script(name):
+    commands = re.findall(r"github_repo\.py\"? (.+)$", read_skill(name), re.MULTILINE)
+
+    assert commands
+    for command in commands:
+        github_repo.parse_args(re.sub(r"<[^>]+>|\"", "x", command).split())
+
+
+def test_evidence_of_a_linked_repository_is_recognised_by_the_script(tmp_path):
+    text = read_skill("extract-coding-habits")
+    evidence = re.search(r"^```text\n(## Evidence\n.*?)^```$", text, re.DOTALL | re.MULTILINE)[1]
+    repo = github_repo.parse_link("https://github.com/some-owner/my-repo")
+    folder = Path(github_repo.describe(repo, tmp_path)["card_folder"])
+    folder.mkdir(parents=True)
+    (folder / "naming-001.md").write_text(evidence, encoding="utf-8")
+
+    assert github_repo.describe(repo, tmp_path)["cards_from"] == [repo.url]
 
 
 def test_card_template_is_accepted_by_the_parser():

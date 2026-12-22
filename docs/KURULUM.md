@@ -108,6 +108,34 @@ klasöre yazmak için izin ister. Ardından aynı projede:
 Kartlar analiz edilen koddan kısa alıntılar içerir. Özel bir projeden çıkan kartları paylaşmadan önce
 kontrol edin.
 
+## GitHub linkinden kart çıkarma
+
+Repoyu elle indirmeden, herhangi bir projede:
+
+```text
+/extract-coding-habits https://github.com/kullanici/proje
+```
+
+Claude repoyu geçici klasöre indirir, kartları çıkarıp yükler ve indirdiğini siler. İndirilen kodu
+çalıştırmaz. Sonunda `source_repo` adını (`kullanici-proje`, küçük harfle) ve kullanacağınız komutu gösterir:
+
+```text
+/write-in-my-style Use the habits of kullanici-proje. <yazdırmak istediğiniz kod>
+```
+
+İkisi tek istekle de olur; kart yoksa önce çıkarılır, kod açık olan projenize yazılır:
+
+```text
+/write-in-my-style https://github.com/kullanici/proje stilinde, notları JSON dosyasından okuyan bir fonksiyon yaz
+```
+
+Aynı reponun kartları varsa `/extract-coding-habits` yenilemek mi, mevcutları kullanmak mı istediğinizi
+sorar. Bu kartlar `habits\_github\` klasöründedir ve git'e girmez. Dal veya dosya linki değil, reponun ana
+adresini verin.
+
+README ve `EVALUATION.md` içindeki deney sonuçları bu özellikten önceki sürüme aittir; linkten çıkarma ayrıca
+ölçülmedi.
+
 ## Kaldırma
 
 Önce Claude Code'u kapatın. Skill döngüsü yalnız bu projeye giden bağlantıları siler, gösterdikleri

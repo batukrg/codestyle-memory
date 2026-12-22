@@ -36,7 +36,9 @@ codestyle-memory/
     server.py              # MCP server (stdio)
   .claude/skills/extract-coding-habits/SKILL.md
   .claude/skills/write-in-my-style/SKILL.md
+  .claude/skills/extract-coding-habits/scripts/github_repo.py  # clone and delete a GitHub repo
   habits/                  # generated cards, one subfolder per source_repo
+  habits/_github/          # cards extracted from GitHub links, ignored by git
   scripts/demo_search.py            # command-line search, loads the cards if needed
   tests/
   docs/                    # ARCHITECTURE, PROGRESS, DECISIONS, EVALUATION
@@ -152,7 +154,14 @@ Register with Claude Code:
   call to `get_style_profile` and `search_habits`; ignore cards that do not fit the task; the user's
   request beats project rules, which beat cards; end the answer with "Applied habits (<repo>): naming-001, ...".
 
-`source_repo` is the name of the repository's root folder. Installation for all projects: README.
+Both skills also accept a GitHub link. `github_repo.py` (standard library and git only) reports the names
+and existing cards (`info`), makes a shallow clone in the temporary folder (`clone`) and deletes it
+(`remove`). The clone is untrusted data: nothing in it is run. The cards go to
+`<habits_dir>/_github/<owner>-<repo>/` and their evidence links to the lines of the analyzed commit.
+write-in-my-style runs the extraction first when the link has no cards.
+
+`source_repo` is the name of the repository's root folder, or `<owner>-<repo>` in lowercase for a link.
+Installation for all projects: README.
 
 ## Stages
 

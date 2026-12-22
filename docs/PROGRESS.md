@@ -1,6 +1,7 @@
 # İlerleme
 
-**Şu an: planlanan bütün aşamalar (0-6) bitti; başka bilgisayara kurulum hazırlandı.**
+**Şu an: planlanan bütün aşamalar (0-6) bitti; başka bilgisayara kurulum hazırlandı; skill'lere GitHub
+linkiyle çalışma eklendi.** Linkle gerçek bir kart çıkarma henüz denenmedi.
 Sıradaki: yeniden yazılan geçmişi GitHub'a göndermek, sonra repoyu public yapmak (şu an private; hoca ancak o zaman klonlayabilir). Olası devam işleri: [Gelecekte yapılabilecekler](#gelecekte-yapılabilecekler).
 
 **Çalışan kurulum:** MCP sunucusu Docker'daki Qdrant'ı (`codestyle-qdrant`, `127.0.0.1:6333`) ve bu repodaki
@@ -9,12 +10,48 @@ tinydb 63.
 
 ## Gelecekte yapılabilecekler
 
+- GitHub linkiyle uçtan uca bir deneme yapmak; linklerin aramaya etkisini ölçmek.
 - Kartın kapsamını (yalnız paket, yalnız testler) zorunlu yazdırmak; TinyDB'de iki ölçünün farkı buradan
   geliyor.
 - Yazılmamış karşı örnekleri azaltmak: v2'nin denendiği dört projede de görülen bir kart hatası.
 - Deneyleri tekrarlamak, bağımsız bir insana puanlatmak ve skill'siz düz istemle karşılaştırmak.
 - Kod yazma deneyini gerçek bir projenin kartlarıyla yapmak ve yazılan kodu çalıştırmak.
 - `analyze_metrics`'e Python dışında bir dil eklemek.
+
+---
+
+## GitHub linkiyle çalışma (tamamlandı, 2026-12-22)
+
+**Yapılanlar**
+- `extract-coding-habits`: isteğe bağlı GitHub linki. Klonla, kartları çıkar, yükle, klonu sil; kart varsa sor;
+  sonunda `source_repo` adını ve kullanılacak komutu göster. Linksiz akış, kart kuralları ve confidence
+  tablosu değişmedi.
+- `scripts/github_repo.py` (skill klasöründe): `info`, `clone`, `remove` (karar 39, 40).
+- `write-in-my-style`: link verilirse kartları kullanır, yoksa önce çıkarma akışını çalıştırır.
+- Linkten çıkan kartlar `habits/_github/<sahip-proje>/` altında; git'e girmez, `ingest_habits` okur (karar 41).
+- `server.py`: yalnız `get_habits_dir` açıklaması güncellendi.
+- **Deney sonuçları (Deney 1-5) bu özellikten önceki sürüme aittir**; README ve EVALUATION.md'ye yazıldı.
+
+**Dosyalar**
+`.claude/skills/extract-coding-habits/{SKILL.md,scripts/github_repo.py}`, `.claude/skills/write-in-my-style/SKILL.md`,
+`tests/{test_github_repo,test_skills}.py`, `.gitignore`, `pyproject.toml`, `src/codestyle_memory/server.py`,
+`README.md`, `docs/*.md`
+
+**Test durumu**
+`pytest` 217/217 geçti (`slow` dahil, 38 yeni); `ruff check` ve `ruff format --check` temiz. Testler gerçek git ile
+yerel bir repodan klonlar. Betik ayrıca başka bir klasörden, skill bağlantısı üzerinden `octocat/Hello-World` ile
+denendi: klonlama, satır linki (HTTP 200) ve silme çalıştı; var olmayan repoda geçici klasör kalmadı. Açık MCP
+sunucusu `.venv` içindeki exe'yi kilitlediği için testler geçici bir ortamda çalıştırıldı.
+Skill'lerin yeni adımları bir asistanla **denenmedi**; kart çıkarma çalıştırılmadı.
+
+**Bilinen sınırlar**
+- Yalnız varsayılan dalın son commit'i incelenir. Çok uzun dosya yolu içeren repolar Windows'ta klonlanamayabilir.
+- Oturum çıkarma sırasında kapanırsa klon geçici klasörde kalır (`codestyle-clone-*`).
+- `analyze_metrics` yalnız Python ölçer; başka dildeki repolarda kartlar okuma ve aramaya dayanır.
+
+**Commit önerisi**
+- EN: `feat: extract habits from GitHub links with a tested clone and cleanup script`
+- TR: "feat: test edilmiş klonlama ve temizleme betiğiyle GitHub linklerinden alışkanlık çıkar"
 
 ---
 

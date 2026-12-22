@@ -25,6 +25,9 @@ qdrant_storage/
 .fastembed_cache/
 local_cache/
 
+# Habit cards extracted from GitHub links (excerpts of other people's code)
+habits/_github/
+
 # Editors / OS
 .vscode/
 .idea/
