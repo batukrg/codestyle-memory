@@ -1,33 +1,29 @@
 ---
 id: patterns-003
 category: patterns
-title: Leave early with guard clauses instead of else
-confidence: 0.9
-evidence_count: 23
+title: Model records as frozen dataclasses
+confidence: 0.6
+evidence_count: 5
 source_repo: project-a
 ---
 ## Rule
-End every `if` block with `return` or `raise` and continue with the main path unindented. Do not write `else` or `elif`.
+Define a record as a `@dataclass(frozen=True)` with annotated fields and no methods. Do not use plain dictionaries, named tuples or mutable classes for records.
 
 ## Example
 ```python
-    if loan.returned_on is not None:
-        return False
-    return today > loan.due_on
-```
+@dataclass(frozen=True)
+class Member:
+    """A person who can borrow books."""
 
-## Counter-example
-```python
-    if loan.returned_on is not None:
-        return False
-    else:
-        return today > loan.due_on
+    member_id: str
+    name: str
 ```
 
 ## Evidence
-- catalog.py:57
-- cli.py:81
-- lending.py:37
-- lending.py:152
-- storage.py:48
-- 23 of 23 `if` statements inside functions; no `else` or `elif` in the source
+- models.py:7
+- models.py:17
+- models.py:25
+- models.py:35
+- models.py:44
+- 5 of 5 record classes
+- Exceptions: none found in the 6 source modules

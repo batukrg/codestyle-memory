@@ -1,34 +1,24 @@
 ---
 id: patterns-001
 category: patterns
-title: Model records as frozen dataclasses
+title: Annotate every parameter and return value
 confidence: 0.9
-evidence_count: 5
+evidence_count: 57
 source_repo: project-a
 ---
 ## Rule
-Define every record as `@dataclass(frozen=True)` with typed fields, and type its collections as tuples (`tuple[Loan, ...]`) so that instances are immutable.
+Annotate every function parameter and every return type, also in private functions and with `-> None`.
 
 ## Example
 ```python
-@dataclass(frozen=True)
-class Library:
-    """Everything the library knows at one moment."""
-
-    books: tuple[Book, ...] = ()
-```
-
-## Counter-example
-```python
-@dataclass
-class Library:
-    books: list[Book] = field(default_factory=list)
+def save_library(library: Library, path: Path) -> None:
 ```
 
 ## Evidence
-- models.py:7
-- models.py:17
-- models.py:25
-- models.py:35
-- models.py:44
-- 5 of 5 record classes; all 3 collection fields are tuples
+- catalog.py:9
+- cli.py:80
+- lending.py:20
+- lending.py:133
+- storage.py:56
+- 57 of 57 parameters, 30 of 30 return types
+- Exceptions: none found in the 6 source modules

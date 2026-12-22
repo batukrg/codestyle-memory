@@ -1,31 +1,29 @@
 ---
 id: error_handling-001
 category: error_handling
-title: Chain low-level errors into a domain exception
-confidence: 0.9
-evidence_count: 4
+title: Derive all project exceptions from one base class
+confidence: 0.7
+evidence_count: 6
 source_repo: project-a
 ---
 ## Rule
-Catch the specific built-in errors where they occur, name the caught exception `error`, and re-raise it as the project's own exception with `from error`. Never use a bare `except` or `except Exception`.
+Define project exceptions in the errors module as direct subclasses of one project base exception. End each name with `Error` and give the class only a docstring as its body.
 
 ## Example
 ```python
-    try:
-        return int(text)
-    except ValueError as error:
-        raise InvalidValueError(f"{text} is not a valid number of copies") from error
-```
+class LibraryError(Exception):
+    """Base class of every library error."""
 
-## Counter-example
-```python
-    except Exception:
-        raise InvalidValueError("bad number")
+
+class InvalidValueError(LibraryError):
+    """A given value is empty, malformed or out of range."""
 ```
 
 ## Evidence
-- cli.py:28
-- cli.py:35
-- storage.py:53
-- storage.py:73
-- 4 of 4 handlers that re-raise; all 5 handlers catch specific types and use the name `error`
+- errors.py:8
+- errors.py:12
+- errors.py:16
+- errors.py:28
+- errors.py:32
+- 6 of 6 exceptions besides the base class
+- Exceptions: none found in the 6 source modules

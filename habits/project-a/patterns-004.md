@@ -1,32 +1,30 @@
 ---
 id: patterns-004
 category: patterns
-title: Build results with generator expressions
-confidence: 0.9
-evidence_count: 12
+title: Return changed copies instead of mutating
+confidence: 0.6
+evidence_count: 5
 source_repo: project-a
 ---
 ## Rule
-Pass a generator expression directly to `tuple`, `any`, `sum` or `str.join` to build or check collections, instead of filling a list in a loop.
+Change a record by returning a new one made with `dataclasses.replace`, and extend its collections by unpacking into a new tuple. Never mutate the object that was passed in.
 
 ## Example
 ```python
-    return tuple(loan for loan in library.loans if is_overdue(loan, today))
+return replace(library, books=(*library.books, book))
 ```
 
 ## Counter-example
 ```python
-    overdue = []
-    for loan in library.loans:
-        if is_overdue(loan, today):
-            overdue.append(loan)
-    return overdue
+library.books.append(book)
+return library
 ```
 
 ## Evidence
-- catalog.py:24
-- cli.py:52
-- lending.py:80
-- lending.py:128
-- storage.py:30
-- 12 of 14 comprehensions; lending.py:52 and lending.py:93 use a list because they need its length; no append loops
+- catalog.py:61
+- catalog.py:82
+- lending.py:159
+- lending.py:178
+- lending.py:180
+- 5 of 5 changes to a record
+- Exceptions: none found in the 6 source modules

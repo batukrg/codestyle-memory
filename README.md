@@ -3,14 +3,63 @@
 Learns a developer's coding habits (naming, structure, error handling, comments, testing,
 dependencies, formatting, patterns) and lets AI coding assistants follow them.
 
-> Work in progress. Full architecture, usage and demo sections are added in later stages.
+## How it works
 
-## How it works (short)
+```mermaid
+flowchart LR
+    repo[Target repository]
+
+    subgraph learn [Learn the style]
+        metrics["analyze_metrics<br/>(Python ast)"]
+        extract["extract-coding-habits<br/>(Claude Code skill)"]
+        cards["Habit cards<br/>habits/&lt;repo&gt;/*.md"]
+    end
+
+    subgraph memory [Store]
+        ingest["ingest_habits<br/>(parser + fastembed)"]
+        qdrant[(Qdrant)]
+    end
+
+    subgraph use [Write code]
+        search["search_habits<br/>get_style_profile"]
+        write["write-in-my-style<br/>(Claude Code skill)"]
+        code["Code in the developer's style"]
+    end
+
+    repo --> metrics --> extract
+    repo --> extract
+    extract --> cards --> ingest --> qdrant --> search --> write --> code
+```
+
+`analyze_metrics`, `ingest_habits`, `search_habits` and `get_style_profile` are tools of one MCP server.
 
 1. **Analyze** – a Claude Code skill inspects a repository and writes markdown *habit cards*.
 2. **Measure** – a Python `ast` analyzer collects objective metrics to back the analysis.
 3. **Store** – habit cards are embedded locally with `fastembed` and stored in Qdrant.
 4. **Use** – an MCP server lets Claude Code / Codex query relevant habits before writing code.
+
+## Results
+
+Measured on three small synthetic Python projects whose style rules were written down beforehand
+(10 rules each). "v2" is the current version of the extraction skill.
+
+| Extraction | project-a | project-b | project-c |
+|---|---|---|---|
+| Rules found, v1 | 8.5 / 10 | 9.5 / 10 | not run |
+| Rules found, v2 | 10 / 10 | 10 / 10 | 10 / 10 |
+| Wrong cards, v2 | 6 of 51 (11.8%) | 5 of 50 (10.0%) | 10 of 54 (18.5%) |
+
+project-c also contained two topics without a clear preference; no rule was invented for either.
+
+| The same task written | Follows A's rules | Follows B's rules |
+|---|---|---|
+| without the skill | 6 / 10 | 0 / 10 |
+| with project-a's cards | **10 / 10** | 0 / 10 |
+| with project-b's cards | 0 / 10 | **9 / 10** |
+
+Read these numbers with care: every experiment ran once, Claude wrote the sample projects and also did
+the scoring, and v2 was tuned after seeing the v1 results on A and B. Method, v1's wrong cards and all
+limitations: [docs/EVALUATION.md](docs/EVALUATION.md) (Turkish). Evidence: [evaluation/](evaluation/README.md).
 
 ## Requirements
 

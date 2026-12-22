@@ -1,13 +1,13 @@
 ---
 id: comments_docs-002
 category: comments_docs
-title: Start modules and classes with a one-line docstring
-confidence: 0.9
-evidence_count: 19
+title: Give every class a one-line docstring
+confidence: 0.7
+evidence_count: 13
 source_repo: project-a
 ---
 ## Rule
-Give every module and class a docstring of exactly one short line that says what it contains or represents and ends with a period. Do not list attributes.
+Give every class, including exceptions and dataclasses, a one-line docstring that says what it stands for and ends with a period. Do not list the fields.
 
 ## Example
 ```python
@@ -15,19 +15,11 @@ class Loan:
     """One copy of a book lent to a member."""
 ```
 
-## Counter-example
-```python
-class Loan:
-    """Loan class.
-
-    Attributes:
-        book_id: Id of the book.
-    """
-```
-
 ## Evidence
-- lending.py:1
-- storage.py:1
+- models.py:9
 - models.py:27
+- models.py:46
+- errors.py:9
 - errors.py:25
-- 19 of 19 (6 modules, 13 classes)
+- 13 of 13 classes
+- Exceptions: none found in the 6 source modules

@@ -1,29 +1,28 @@
 ---
 id: structure-002
 category: structure
-title: Pass the current date in as a parameter
-confidence: 0.9
-evidence_count: 9
+title: Define private helpers above the public functions
+confidence: 0.6
+evidence_count: 4
 source_repo: project-a
 ---
 ## Rule
-Let functions that depend on the current date take it as a `today: date` parameter. Read the system clock only at the command line boundary.
+In a module, define the private helper functions first and all public functions after them.
 
 ## Example
 ```python
-def is_overdue(loan: Loan, today: date) -> bool:
-```
+def _find_active_loan(library: Library, book_id: str, member_id: str) -> Loan:
+    ...
 
-## Counter-example
-```python
-def is_overdue(loan: Loan) -> bool:
-    return date.today() > loan.due_on
+
+def is_overdue(loan: Loan, today: date) -> bool:
+    ...
 ```
 
 ## Evidence
-- lending.py:27
-- lending.py:70
-- lending.py:97
-- lending.py:133
-- cli.py:80
-- 9 of 9 functions that need the current date; the only clock read is cli.py:24, where the date option is parsed
+- catalog.py:9
+- cli.py:22
+- lending.py:16
+- storage.py:13
+- 4 of 4 modules that have private functions
+- Exceptions: none found in the 6 source modules

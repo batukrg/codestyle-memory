@@ -1,35 +1,31 @@
 ---
 id: patterns-003
 category: patterns
-title: Build values with plain for loops instead of comprehensions
-confidence: 0.9
+title: Build and count collections with explicit loops
+confidence: 0.7
 evidence_count: 8
 source_repo: project-b
 ---
 ## Rule
-Collect, count, search and sum with an explicit `for` loop that updates a variable set before the loop. Do not use comprehensions, generator expressions, `sum` or `any`.
+Filter, count, sum or search a collection with a `for` loop that updates a variable set before it. Never use a comprehension, a generator expression, `sum` or `any`, and let the loop run to its end without `break` or `continue`.
 
 ## Example
 ```python
-result = []
-# keep the open loans that are at least one day late
-for loan in library['loans']:
-    if loan['returnedOn'] is None:
-        lateDays = fines.countLateDays(loan, today)
-        if lateDays is not None:
-            if lateDays > 0:
-                result.append(loan)
+    for loan in listOverdueLoans(library, today):
+        if loan['memberId'] == memberId:
+            result = True
 ```
 
 ## Counter-example
 ```python
-result = [loan for loan in library['loans'] if loan['returnedOn'] is None]
+result = any(loan['memberId'] == memberId for loan in listOverdueLoans(library, today))
 ```
 
 ## Evidence
-- loans.py:38
 - loans.py:50
 - loans.py:28
+- loans.py:38
 - books.py:51
 - fines.py:49
-- 8 of 8 loops or expressions that build a value from a collection; 0 comprehensions
+- 8 of 8 places that filter, count, sum or search a collection
+- Exceptions: none found in all 6 source files

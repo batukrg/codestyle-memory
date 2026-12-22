@@ -1,31 +1,24 @@
 ---
 id: testing-001
 category: testing
-title: Test with unittest and its assert methods
-confidence: 0.9
+title: Write one unittest class per module
+confidence: 0.7
 evidence_count: 6
 source_repo: project-b
 ---
 ## Rule
-Write tests with the standard `unittest` module: classes derived from `unittest.TestCase` and `self.assert...` methods. Do not use pytest or bare `assert`.
+Write tests with `unittest`, one class `Test<Module>(unittest.TestCase)` per tested module. Never use `pytest` or test functions outside a class.
 
 ## Example
 ```python
-class TestMembers(unittest.TestCase):
-    def testFindMember(self):
-        # known id first, then an unknown one
-        self.assertEqual(members.findMember(self.library, 'm1'), self.member)
-```
-
-## Counter-example
-```python
-def test_find_member(library):
-    assert findMember(library, 'm1')
+class TestBooks(unittest.TestCase):
 ```
 
 ## Evidence
-- tests/testMembers.py:9
 - tests/testBooks.py:9
+- tests/testCli.py:10
+- tests/testFines.py:11
 - tests/testLoans.py:12
 - tests/testStorage.py:11
-- 6 of 6 test files; 0 bare `assert`
+- 6 of 6 test files
+- Exceptions: none found in all 6 test files

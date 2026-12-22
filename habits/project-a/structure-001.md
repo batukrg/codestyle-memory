@@ -1,13 +1,13 @@
 ---
 id: structure-001
 category: structure
-title: Put private helpers above the public functions
+title: Keep functions short
 confidence: 0.9
-evidence_count: 12
+evidence_count: 30
 source_repo: project-a
 ---
 ## Rule
-Give module-internal functions a leading underscore and define them at the top of the module, after imports and constants and before the first public function.
+Keep every function under 30 lines including its docstring, and move separate steps into private helpers.
 
 ## Example
 ```python
@@ -17,7 +17,9 @@ def _get_active_loans(library: Library) -> tuple[Loan, ...]:
 
 ## Evidence
 - catalog.py:9
-- cli.py:22
+- cli.py:48
 - lending.py:16
-- storage.py:13
-- 12 of 12 private functions, in all 4 modules that contain functions
+- lending.py:133
+- storage.py:28
+- 30 of 30 source functions; average 12.9 lines, longest 27
+- Exceptions: none found in the 6 source modules

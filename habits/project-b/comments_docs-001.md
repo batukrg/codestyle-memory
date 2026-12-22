@@ -1,32 +1,25 @@
 ---
 id: comments_docs-001
 category: comments_docs
-title: Write no docstrings, use a short comment inside the function
+title: Write no docstrings
 confidence: 0.9
 evidence_count: 31
 source_repo: project-b
 ---
 ## Rule
-Do not write docstrings for modules or functions. Put at least one short `#` comment inside each function body, directly above the main block, that gives the reason or the meaning of the step.
+Give functions and modules no docstring. Explain the code with a `#` comment inside the function.
 
 ## Example
 ```python
-def countAvailable(library, book):
-    result = book['copies']
-    # every open loan takes one copy from the shelf
-    for loan in library['loans']:
-```
-
-## Counter-example
-```python
-def countAvailable(library, book):
-    """Return the number of available copies."""
+def countActiveLoans(library, memberId):
+    result = 0
+    # closed loans do not count
 ```
 
 ## Evidence
-- books.py:30
-- fines.py:23
-- loans.py:13
-- storage.py:13
-- cli.py:67
-- 31 of 31 functions contain a comment; 0 docstrings
+- loans.py:25
+- books.py:1
+- fines.py:9
+- members.py:15
+- 31 of 31 functions in the source files, and none of the 6 modules has one either
+- Exceptions: none found in all 6 source files

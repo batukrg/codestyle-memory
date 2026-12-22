@@ -1,29 +1,25 @@
 ---
 id: comments_docs-002
 category: comments_docs
-title: Write comments as one lowercase English line without a period
+title: Put a comment inside every function
 confidence: 0.9
-evidence_count: 37
+evidence_count: 31
 source_repo: project-b
 ---
 ## Rule
-Write each comment in English on a line of its own above the code, starting in lowercase and without a final period. Do not add comments at the end of a code line.
+Put at least one comment inside every function, however short, on its own line directly above the step it explains. It states the purpose or the reason of the step.
 
 ## Example
 ```python
-# write next to the target first so a crash cannot damage it
-try:
-```
-
-## Counter-example
-```python
-result = filePath  # Return the path.
+    # zero is a valid fine
+    if fine is not None:
 ```
 
 ## Evidence
-- storage.py:41
-- loans.py:37
-- fines.py:26
-- cli.py:27
-- members.py:3
-- 37 of 37 comments
+- cli.py:67
+- cli.py:83
+- storage.py:6
+- books.py:20
+- loans.py:58
+- 31 of 31 functions in the source files
+- Exceptions: none found in all 6 source files

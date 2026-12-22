@@ -1,29 +1,25 @@
 ---
 id: testing-001
 category: testing
-title: Describe every test in a one-line docstring
+title: Write tests as plain pytest functions
 confidence: 0.9
 evidence_count: 19
 source_repo: project-a
 ---
 ## Rule
-Give each test function a one-line docstring that states the tested rule in domain language, as a full sentence, instead of repeating the function name.
+Write tests with pytest as module-level functions that use plain `assert`. Do not use test classes or `unittest`.
 
 ## Example
 ```python
-def test_borrow_rejects_late_member(lent_library: Library, today: date) -> None:
-    """A late member has to return the book first."""
-```
-
-## Counter-example
-```python
-def test_borrow_rejects_late_member(lent_library, today):
-    """Test borrow_book with a late member."""
+def test_borrow_takes_copy_from_shelf(lent_library: Library, book: Book) -> None:
+    """A lent copy is not available."""
+    assert count_available(lent_library, book) == 0
 ```
 
 ## Evidence
-- tests/test_catalog.py:19
-- tests/test_lending.py:45
-- tests/test_storage.py:15
-- tests/test_cli.py:36
+- tests/test_catalog.py:10
+- tests/test_cli.py:10
+- tests/test_lending.py:23
+- tests/test_storage.py:14
 - 19 of 19 tests
+- Exceptions: none found in the 4 test modules

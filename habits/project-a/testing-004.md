@@ -1,23 +1,31 @@
 ---
 id: testing-004
 category: testing
-title: Parametrize tests that repeat one check over several inputs
-confidence: 0.8
-evidence_count: 4
+title: Put shared fixtures into the root conftest
+confidence: 0.7
+evidence_count: 6
 source_repo: project-a
 ---
 ## Rule
-Use `@pytest.mark.parametrize` with descriptive argument names when one check applies to several inputs, instead of a loop or copied tests.
+Define fixtures in `conftest.py` in the project root. Name each after the object it provides (`book`, `lent_library`), and give it a Google-style docstring that begins with "Provide".
 
 ## Example
 ```python
-@pytest.mark.parametrize("content", ["{broken", "[]", "{}"])
-def test_load_rejects_damaged_file(tmp_path: Path, content: str) -> None:
+@pytest.fixture
+def member() -> Member:
+    """Provide a member.
+
+    Returns:
+        The member.
+    """
+    return Member("m1", "Ada")
 ```
 
 ## Evidence
-- tests/test_catalog.py:24
-- tests/test_cli.py:25
-- tests/test_lending.py:59
-- tests/test_storage.py:29
-- 4 of 5 tests that run one check over several inputs; tests/test_storage.py:24 loops instead
+- conftest.py:13
+- conftest.py:23
+- conftest.py:33
+- conftest.py:57
+- conftest.py:71
+- 6 of 6 fixtures
+- Exceptions: none found in conftest.py and the 4 test modules

@@ -1,36 +1,29 @@
 ---
 id: error_handling-002
 category: error_handling
-title: Return None on failure and start the result as None
+title: Compare with None explicitly
 confidence: 0.9
-evidence_count: 21
+evidence_count: 27
 source_repo: project-b
 ---
 ## Rule
-Make `result = None` the first statement of any function that can fail or produce nothing, and overwrite it only on success. The caller then sees `None` as the failure signal.
+Check for a missing value with `is None` or `is not None`, never by truthiness, because 0 is a valid result. A function that gets `None` from another function returns `None` without a second message.
 
 ## Example
 ```python
-def parseCopies(copiesText):
-    result = None
-    # the number comes from the user as text
-    try:
-        result = int(copiesText)
-    except ValueError:
-        print('Error: %s is not a valid number of copies' % copiesText)
-    return result
+    if fine is not None:
 ```
 
 ## Counter-example
 ```python
-def parseCopies(copiesText):
-    return int(copiesText)
+    if fine:
 ```
 
 ## Evidence
-- books.py:39
-- members.py:2
-- fines.py:10
-- loans.py:57
-- storage.py:12
-- 21 of 21 functions that can return None; the other 10 always return a value
+- cli.py:68
+- cli.py:59
+- fines.py:37
+- loans.py:87
+- loans.py:16
+- 27 of 27 checks for a missing value
+- Exceptions: none found in all 6 source files (books.py:57 and loans.py:101 test a list for being empty, not for None)

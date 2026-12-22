@@ -38,7 +38,8 @@ codestyle-memory/
   .claude/skills/write-in-my-style/SKILL.md
   habits/                  # generated cards, one subfolder per source_repo
   tests/
-  docs/                    # ARCHITECTURE, PROGRESS, DECISIONS
+  docs/                    # ARCHITECTURE, PROGRESS, DECISIONS, EVALUATION
+  evaluation/              # evidence of the experiments (not linted, not tested, never edited)
   docker-compose.yml, pyproject.toml, README.md, CLAUDE.md
 ```
 
@@ -168,10 +169,11 @@ Stop after each stage: summary, how to test, commit message (EN + TR). Never com
 - **5** — source/test split and `exclude` in the metrics; `get_habits_dir`; two SKILL.md files (the
   example card is inside the skill); `tests/test_skills.py`.
 - **6** — End-to-end demo on two synthetic projects with opposite styles (A/B) and one small
-  open-source project. The style rules of A and B live in an answer key outside this repo; cards are
-  extracted in a clean session that cannot see the key, then the number of rules found is measured.
-  Same task with and without the skill; results shown in README (mermaid diagram, setup, usage,
-  demo scenario).
+  open-source project. The style rules were kept in answer keys outside this repo while cards were
+  extracted in clean sessions, then the number of rules found was measured. A third synthetic project
+  (C, with two traps) was added because v2 of the skill was tuned on A and B. Same task with and
+  without the skill; results in README and EVALUATION. The keys and all evidence are now in
+  `evaluation/`. Not done yet: the open-source project and the demo scenario in README.
 
 ## Verification (every stage)
 

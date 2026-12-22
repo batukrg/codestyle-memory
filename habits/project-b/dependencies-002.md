@@ -1,29 +1,27 @@
 ---
 id: dependencies-002
 category: dependencies
-title: Use only the standard library
-confidence: 0.9
-evidence_count: 7
+title: Group and sort imports
+confidence: 0.6
+evidence_count: 4
 source_repo: project-b
 ---
 ## Rule
-Solve tasks with the standard library (`argparse` for the command line, `json` for storage, `datetime` for dates). Do not add third-party packages.
+Put standard library imports first, then a blank line, then the imports of the project. Sort each group alphabetically and import one module per line.
 
 ## Example
 ```python
-import argparse
 import datetime
-import sys
-```
 
-## Counter-example
-```python
-import click
+import books
+import fines
+import members
 ```
 
 ## Evidence
 - cli.py:1
-- cli.py:2
-- storage.py:1
+- fines.py:1
 - loans.py:1
-- 7 of 7 imports of code from outside the project are standard library
+- storage.py:1
+- 4 of 4 source modules that import something
+- Exceptions: none found in all 6 source files

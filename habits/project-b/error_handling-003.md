@@ -1,32 +1,35 @@
 ---
 id: error_handling-003
 category: error_handling
-title: Catch only the specific exceptions the operation can raise
-confidence: 0.9
-evidence_count: 6
+title: Report failed checks in the else branch
+confidence: 0.6
+evidence_count: 8
 source_repo: project-b
 ---
 ## Rule
-Name the exact exception types in `except`, as a tuple if there are several, and convert them on the spot into an error message. Never use a bare `except` or `except Exception`.
+Put the successful path into the `if` blocks and print the error of each check in its matching `else` branch. Exception: a search loop reports after the loop that nothing matched.
 
 ## Example
 ```python
-try:
-    result = datetime.date.fromisoformat(dateText)
-except (TypeError, ValueError):
-    print('Error: %s is not a valid date' % dateText)
+        if memberId not in library['members']:
+            result = {'memberId': memberId, 'name': name}
+            library['members'][memberId] = result
+        else:
+            print('Error: member %s already exists' % memberId)
 ```
 
 ## Counter-example
 ```python
-except Exception:
-    print('Error: something went wrong')
+        if memberId in library['members']:
+            print('Error: member %s already exists' % memberId)
+            return None
 ```
 
 ## Evidence
-- fines.py:14
-- books.py:23
-- books.py:43
-- members.py:20
-- storage.py:22
-- 6 of 6 handlers
+- members.py:9
+- members.py:11
+- books.py:12
+- loans.py:77
+- loans.py:79
+- 8 of 9 error messages about a failed check
+- Exceptions: loans.py:21

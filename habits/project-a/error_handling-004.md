@@ -1,21 +1,26 @@
 ---
 id: error_handling-004
 category: error_handling
-title: Report domain errors once in main
-confidence: 0.4
-evidence_count: 1
+title: Translate low-level exceptions with raise from
+confidence: 0.6
+evidence_count: 4
 source_repo: project-a
 ---
 ## Rule
-Catch the project's base exception only in `main`, print it as `Error: ...` to stderr and return exit code 1. Let all other functions propagate it.
+Where a built-in exception can occur, catch it in the same function and raise a project exception with `from error`, so that callers see only project exceptions and the cause is kept.
 
 ## Example
 ```python
-    except LibraryError as error:
-        print(f"Error: {error}", file=sys.stderr)
-        return 1
+try:
+    return int(text)
+except ValueError as error:
+    raise InvalidValueError(f"{text} is not a valid number of copies") from error
 ```
 
 ## Evidence
-- cli.py:116
-- 1 of 1 entry points; no other function catches the base exception
+- cli.py:28
+- cli.py:35
+- storage.py:53
+- storage.py:73
+- 4 of 4 handlers of built-in exceptions
+- Exceptions: none found in the 6 source modules

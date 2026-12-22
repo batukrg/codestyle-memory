@@ -1,31 +1,27 @@
 ---
 id: testing-004
 category: testing
-title: Capture stdout and check both None and the printed error
-confidence: 0.9
-evidence_count: 13
+title: Prepare shared test data in setUp
+confidence: 0.7
+evidence_count: 6
 source_repo: project-b
 ---
 ## Rule
-Test a failure by running it inside `contextlib.redirect_stdout(io.StringIO()) as printedText`, asserting that the result is `None`, and then asserting on the text of the message.
+Prepare the data that the tests of a class share in `setUp` and keep it in attributes of `self`.
 
 ## Example
 ```python
-with contextlib.redirect_stdout(io.StringIO()) as printedText:
-    self.assertIsNone(books.findBook(self.library, 'b9'))
-self.assertIn('book b9 does not exist', printedText.getvalue())
-```
-
-## Counter-example
-```python
-with self.assertRaises(KeyError):
-    books.findBook(self.library, 'b9')
+    def setUp(self):
+        # one member
+        self.library = storage.createLibrary()
+        self.member = members.addMember(self.library, 'm1', 'Ada')
 ```
 
 ## Evidence
-- tests/testBooks.py:32
-- tests/testFines.py:33
-- tests/testLoans.py:29
-- tests/testMembers.py:26
-- tests/testStorage.py:44
-- 13 of 13 failure checks; 0 `assertRaises`
+- tests/testMembers.py:10
+- tests/testBooks.py:10
+- tests/testCli.py:11
+- tests/testLoans.py:13
+- tests/testStorage.py:12
+- 6 of 6 test classes
+- Exceptions: none found in all 6 test files

@@ -1,30 +1,24 @@
 ---
 id: naming-002
 category: naming
-title: Name module-level constants in camelCase
+title: Name variables and parameters in camelCase
 confidence: 0.9
-evidence_count: 6
+evidence_count: 38
 source_repo: project-b
 ---
 ## Rule
-Write module-level constants and lookup tables in camelCase at the top level of the module, like ordinary variables. Do not use UPPER_CASE.
+Name local variables and parameters in camelCase, never in snake_case.
 
 ## Example
 ```python
-dailyFine = 2
-maxFine = 50
-```
-
-## Counter-example
-```python
-DAILY_FINE = 2
-MAX_FINE = 50
+dueDate = parseDate(loan['dueOn'])
 ```
 
 ## Evidence
-- fines.py:5
-- fines.py:6
-- loans.py:7
-- loans.py:8
-- cli.py:11
-- 6 of 6 module-level assignments
+- fines.py:21
+- books.py:49
+- storage.py:40
+- cli.py:75
+- books.py:38
+- 38 of 38 multi-word parameters and assigned local names
+- Exceptions: none found in all 6 source files

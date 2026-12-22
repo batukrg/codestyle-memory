@@ -1,28 +1,29 @@
 ---
 id: formatting-002
 category: formatting
-title: Format strings with the percent operator
+title: Format text with the percent operator
 confidence: 0.9
 evidence_count: 21
 source_repo: project-b
 ---
 ## Rule
-Build text with `'...' % value`, or `% (a, b)` for several values, with `%s` for text and `%d` for numbers. Do not use f-strings, `str.format` or string concatenation.
+Insert values into text with the `%` operator, never with f-strings or `str.format`. Pass one value directly and several values as a tuple.
 
 ## Example
 ```python
-result = '%s returned %s, fine %d' % (options.memberId, options.bookId, fine)
+result = '%s owes %d' % (options.memberId, totalFine)
 ```
 
 ## Counter-example
 ```python
-result = f'{options.memberId} returned {options.bookId}, fine {fine}'
+result = f'{options.memberId} owes {totalFine}'
 ```
 
 ## Evidence
-- cli.py:69
+- cli.py:78
+- books.py:10
 - books.py:53
-- loans.py:97
+- loans.py:79
 - storage.py:40
-- members.py:9
-- 21 of 21 formatted strings
+- 21 of 21 formatted strings in the source files
+- Exceptions: none found in all 6 source files

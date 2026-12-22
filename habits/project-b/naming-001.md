@@ -1,31 +1,23 @@
 ---
 id: naming-001
 category: naming
-title: Use camelCase for functions, variables, parameters and dict keys
+title: Name functions in camelCase
 confidence: 0.9
-evidence_count: 62
+evidence_count: 30
 source_repo: project-b
 ---
 ## Rule
-Name every function, variable, parameter and record key in camelCase. Never use snake_case for own identifiers, even though this is Python.
+Name functions in camelCase, never in snake_case.
 
 ## Example
 ```python
-def countLateDays(loan, today):
-    result = None
-    dueDate = parseDate(loan['dueOn'])
-    endDate = today
-```
-
-## Counter-example
-```python
-def count_late_days(loan, today):
-    due_date = parse_date(loan['due_on'])
+def countAvailable(library, book):
 ```
 
 ## Evidence
-- fines.py:19
-- books.py:52
-- loans.py:66
-- storage.py:39
-- 30 functions and 32 variables in camelCase; the remaining names are single words, 0 are snake_case
+- books.py:28
+- cli.py:22
+- fines.py:44
+- storage.py:37
+- 30 of 30 multi-word function names in the source files
+- Exceptions: none found in all 6 source files

@@ -1,27 +1,31 @@
 ---
 id: patterns-001
 category: patterns
-title: Omit type hints
-confidence: 0.9
-evidence_count: 31
+title: Keep records in plain dictionaries
+confidence: 0.6
+evidence_count: 5
 source_repo: project-b
 ---
 ## Rule
-Write function signatures without parameter or return type annotations.
+Represent records and the data store as plain dictionaries created with a literal. Never define a class, dataclass or named tuple for them; the source modules contain only functions.
 
 ## Example
 ```python
-def borrowBook(library, bookId, memberId, today):
+result = {'bookId': bookId, 'title': title, 'author': author, 'copies': copies}
 ```
 
 ## Counter-example
 ```python
-def borrowBook(library: dict, bookId: str, memberId: str, today: date) -> dict | None:
+@dataclass
+class Book:
+    bookId: str
 ```
 
 ## Evidence
-- loans.py:56
-- books.py:1
-- fines.py:9
-- storage.py:37
-- 31 of 31 functions; 0 of 70 parameters are annotated
+- books.py:7
+- loans.py:67
+- members.py:6
+- storage.py:7
+- storage.py:17
+- 5 of 5 places that create a record or the data store
+- Exceptions: none found in all 6 source files

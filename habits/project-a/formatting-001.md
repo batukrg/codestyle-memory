@@ -1,29 +1,24 @@
 ---
 id: formatting-001
 category: formatting
-title: Use lines of up to 100 characters
+title: Use double quotes for strings
 confidence: 0.9
-evidence_count: 7
+evidence_count: 73
 source_repo: project-a
 ---
 ## Rule
-Keep signatures and expressions on one line up to 100 characters and wrap only beyond that. Do not wrap at 79 or 88.
+Write string literals in double quotes, and docstrings in triple double quotes.
 
 ## Example
 ```python
-def return_book(library: Library, book_id: str, member_id: str, today: date) -> ReturnReceipt:
-```
-
-## Counter-example
-```python
-def return_book(
-    library: Library, book_id: str, member_id: str, today: date
-) -> ReturnReceipt:
+return "No books"
 ```
 
 ## Evidence
-- catalog.py:5
-- cli.py:80
-- lending.py:129
-- lending.py:162
-- 7 of 8 source lines longer than 88 characters stay within 100; cli.py:93 has 102
+- catalog.py:54
+- cli.py:40
+- cli.py:65
+- storage.py:21
+- storage.py:51
+- 73 of 73 string literals, 37 of 37 triple-quoted strings
+- Exceptions: none found in the 6 source modules

@@ -1,32 +1,29 @@
 ---
 id: testing-003
 category: testing
-title: Share typed noun-named fixtures through conftest.py
+title: Give each test a one-line docstring stating the rule
 confidence: 0.9
-evidence_count: 6
+evidence_count: 19
 source_repo: project-a
 ---
 ## Rule
-Define fixtures in a root `conftest.py`, not in test modules. Name each after the object it provides, annotate its return type, start its docstring with "Provide", and build larger fixtures from smaller ones.
+Give every test a one-line docstring that states the tested rule as a full sentence with a period. Do not begin it with "Test that".
 
 ## Example
 ```python
-@pytest.fixture
-def lent_library(library: Library, today: date) -> Library:
-    """Provide a library whose only book is lent to the first member.
+"""The last copy cannot be lent twice."""
 ```
 
 ## Counter-example
 ```python
-@pytest.fixture
-def setup_library():
-    ...
+"""Test that borrowing fails."""
 ```
 
 ## Evidence
-- conftest.py:13
-- conftest.py:23
-- conftest.py:43
-- conftest.py:57
-- conftest.py:71
-- 6 of 6 fixtures; none is defined in a test module
+- tests/test_catalog.py:19
+- tests/test_cli.py:36
+- tests/test_lending.py:35
+- tests/test_lending.py:53
+- tests/test_storage.py:15
+- 19 of 19 tests
+- Exceptions: none found in the 4 test modules

@@ -1,37 +1,33 @@
 ---
 id: structure-002
 category: structure
-title: Nest positive conditions and put the success path innermost
-confidence: 0.8
-evidence_count: 13
+title: Return one variable named result at the end
+confidence: 0.9
+evidence_count: 31
 source_repo: project-b
 ---
 ## Rule
-Check one condition per `if` and nest the next `if` inside it, so the success path is the innermost block. Put the error for each condition in the matching `else`. Do not invert conditions into guard clauses. Joining closely related checks with `and` is acceptable.
+Collect the return value in a variable named `result` and end the function with `return result`, its only return statement. Never return early and never return an expression directly.
 
 ## Example
 ```python
-if copies >= 1:
-    if bookId not in library['books']:
-        result = {'bookId': bookId, 'title': title, 'author': author, 'copies': copies}
-        library['books'][bookId] = result
-    else:
-        print('Error: book %s already exists' % bookId)
-else:
-    print('Error: book %s needs at least one copy' % bookId)
+def runBooks(library, options, today):
+    # show the whole catalog
+    result = books.formatBooks(library)
+    return result
 ```
 
 ## Counter-example
 ```python
-if copies < 1:
-    print('Error: book %s needs at least one copy' % bookId)
-    return None
+def runBooks(library, options, today):
+    return books.formatBooks(library)
 ```
 
 ## Evidence
-- books.py:5
-- loans.py:63
-- loans.py:64
-- fines.py:27
-- cli.py:114
-- 13 `if` blocks inside functions contain only another `if`; 4 conditions join checks with `and` instead (books.py:4, loans.py:15, loans.py:62, members.py:4)
+- cli.py:85
+- books.py:35
+- loans.py:53
+- storage.py:8
+- fines.py:41
+- 31 of 31 functions in the source files
+- Exceptions: none found in all 6 source files

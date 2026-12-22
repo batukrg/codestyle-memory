@@ -1,30 +1,29 @@
 ---
 id: patterns-005
 category: patterns
-title: Name business limits as module constants
-confidence: 0.8
-evidence_count: 4
+title: Hold collections in tuples
+confidence: 0.6
+evidence_count: 13
 source_repo: project-a
 ---
 ## Rule
-Define business numbers as UPPER_CASE constants directly below the imports, with the unit or meaning in the name, and use them in code and tests instead of literals.
+Usually store, build and return collections of records as tuples. Exceptions: a local list that is only counted with `len`, and the `list[str]` of command line arguments.
 
 ## Example
 ```python
-LOAN_DAYS = 14
-MAX_ACTIVE_LOANS = 3
-DAILY_FINE = 2
-MAX_FINE = 50
+books: tuple[Book, ...] = ()
 ```
 
 ## Counter-example
 ```python
-    return min(days_late * 2, 50)
+books: list[Book] = field(default_factory=list)
 ```
 
 ## Evidence
-- lending.py:10
-- lending.py:11
-- lending.py:12
-- lending.py:13
-- 4 of 5 configurable values; the default file name at cli.py:61 is an inline literal
+- lending.py:70
+- lending.py:179
+- models.py:39
+- models.py:41
+- storage.py:30
+- 13 of 16 places that declare, build or extend a collection
+- Exceptions: cli.py:102, lending.py:52, lending.py:93

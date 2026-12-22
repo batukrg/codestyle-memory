@@ -431,3 +431,18 @@ başka bir repoyu ayırt etmeye yeter.
 **Sınır:** Bu bir talimattır; dosya erişimi teknik olarak engellenmez.
 
 **Alternatifler:** Örneği kaldırmak (kart biçimi belirsizleşir ve parser testi yapılamaz).
+
+## 36. Deney kanıtları deneylerden sonra `evaluation/` klasörüne alındı
+
+**Karar:** Cevap anahtarları, sonuç dosyaları, örnek projeler, v1 kartları ve yazılan kod `evaluation/`
+altında tutulur; v2 kartları `habits/` altındadır. Klasör ruff ve pytest dışındadır, içindekiler
+değiştirilmez. Karar 26'daki "anahtar repo dışında durur" kuralı yalnız deneyler sürerken geçerliydi.
+
+**Neden:** Sonuçları okuyan kişi puanları kanıtlarıyla denetleyebilmeli. ruff kanıtın biçimini değiştirir,
+örnek projelerin testleri de projenin kendi testlerine karışırdı. v1 kartları `habits/` altında kalsaydı
+`ingest_habits` onları da yüklerdi.
+
+**Sınır:** Bu üç projeyle, bu repoyu gören bir oturumda yeni bir temiz ölçüm yapılamaz.
+
+**Alternatifler:** Anahtarı dışarıda bırakmak (puanlar denetlenemez); ayrı bir kanıt reposu (kod ile
+sonuçların bağı zayıflar).

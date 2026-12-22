@@ -1,11 +1,44 @@
 # İlerleme
 
-**Şu an: Aşama 6 sürüyor — alışkanlık çıkarmanın v2'si hazır, henüz çalıştırılmadı.**
-Sıradaki iş: temiz bir oturumda v2 ile kart çıkarmak ve cevap anahtarıyla puanlamak.
+**Şu an: Aşama 6 — sentetik projelerle deneyler bitti, belgelendi; kanıtlar `evaluation/` altında.**
+Sıradaki iş: açık kaynak projeyle denemenin (karar 26) yapılıp yapılmayacağına karar vermek ve README'ye
+demo senaryosunu eklemek.
 
 ---
 
 ## Aşama 6 — Uçtan uca demo (sürüyor)
+
+**Yapılanlar: deneylerin belgelenmesi (2026-12-22)**
+- Sonuçlar (her deneme bir kez, Opus 5.6 medium):
+
+  | Çıkarma, v2 | project-a | project-b | project-c |
+  |---|---|---|---|
+  | Bulma puanı (/10) | 10 | 10 | 10 |
+  | Yanlış kart | 6/51 (%11,8) | 5/50 (%10,0) | 10/54 (%18,5) |
+
+  | Yazma | A uyumu | B uyumu |
+  |---|---|---|
+  | Skill'siz | 6/10 | 0/10 |
+  | A kartlarıyla | 10/10 | 0/10 |
+  | B kartlarıyla | 0/10 | 9/10 |
+
+  project-c'deki iki tuzağa da düşülmedi.
+- `evaluation/`: cevap anahtarları, dört sonuç dosyası, üç örnek proje, yazılan üç çıktı, v1 kartları ve
+  eski yolları açıklayan `README.md` (karar 36). Kaynak klasörler silinmedi.
+- `habits/`: v1 kartları `evaluation/v1-cards/`'a taşındı, yerine v2 kartları (a, b, c; 155 kart) geldi.
+- `pyproject.toml`: `evaluation/` ruff ve pytest dışında.
+- `docs/EVALUATION.md`: v2, project-c, tuzaklar, yazma deneyi ve genel sınırlılıklar.
+- README: mermaid mimari diyagramı ve sonuç tablosu.
+
+**Dosyalar (belgeleme)**
+`evaluation/`, `habits/project-{a,b,c}/`, `pyproject.toml`, `README.md`,
+`docs/{EVALUATION,PROGRESS,DECISIONS,ARCHITECTURE}.md`
+
+**Test durumu (belgeleme)**
+`uv run pytest` 172/172 geçti (`slow` dahil); `ruff check` ve `ruff format --check` temiz. `pytest .` de
+`evaluation/` içinden test toplamıyor. 155 v2 ve 50 v1 kartı parser ile hatasız okundu; kopyalar kaynakla
+aynı. Açık MCP sunucusu `.venv` içindeki exe dosyasını kilitlediği için kontroller geçici bir ortamda yapıldı.
+Yazma deneyinin çıktıları çalıştırılmadı.
 
 **Yapılanlar: v2 hazırlığı (2026-12-22)**
 - `extract-coding-habits`: temel tercihler ve standart kütüphane seçimleri (karar 31), confidence tablosu
@@ -24,12 +57,6 @@ Sıradaki iş: temiz bir oturumda v2 ile kart çıkarmak ve cevap anahtarıyla p
 Python 3.11 ve 3.14'te de geçti (3.11'de yalnız 3.12 söz dizimi isteyen 1 test atlandı).
 Skill'in bir asistanı doğru yönlendirdiği denenmedi; yalnız kart biçimi ve tablo test edildi.
 
-**v2 çıkarmasından önce**
-- Claude Code oturumu yeniden başlatılmalı; açık MCP sunucusu `strings` bölümünü döndürmez.
-- v1 kartları `habits/` ve veritabanında duruyor. Skill başka repoların kartlarını okumaz, ama v2 kartları
-  aynı klasöre yazılırsa v1 kanıtının üzerine yazılır: `CODESTYLE_HABITS_DIR` ve `CODESTYLE_QDRANT_PATH`
-  ile ayrı klasör kullanılmalı. Oturum `docs/EVALUATION.md`'yi de görmemeli.
-
 **Yapılanlar: v1 çıkarma deneyi (2026-12-22)**
 - İki sentetik projeden 25'er kart çıkarıldı ve repo dışındaki cevap anahtarıyla puanlandı:
 
@@ -39,34 +66,34 @@ Skill'in bir asistanı doğru yönlendirdiği denenmedi; yalnız kart biçimi ve
   | Yanlış kart | 7/25 (%28) | 3/25 (%12) |
 
 - `docs/EVALUATION.md`: kurulum, puanlama, sonuçlar, kısmen bulunan kurallar, yanlış kartlar, sınırlılıklar.
-- `habits/project-a/` ve `habits/project-b/` v1 kanıtıdır; değiştirilmez.
+- v1 kartları kanıttır, değiştirilmez (şimdi `evaluation/v1-cards/` altında).
 - `pyproject.toml`: `habits/` ruff dışında bırakıldı. `ruff format` markdown içindeki kodu da biçimlendiriyor;
   13 kartın alıntılarını (ör. tek tırnakları) değiştirecekti.
 
 **Dosyalar (v1)**
-`docs/EVALUATION.md`, `docs/PROGRESS.md`, `pyproject.toml`, `habits/project-a/*.md`, `habits/project-b/*.md`.
-Repo dışında: `C:\SchoolProjects\codestyle-demo\` (projeler), `C:\SchoolProjects\codestyle-answer-key\`
-(cevap anahtarı ve ayrıntılı sonuçlar; repoya kopyalanmaz).
+`docs/EVALUATION.md`, `docs/PROGRESS.md`, `pyproject.toml`, v1 kartları. Projeler ve cevap anahtarı o
+sırada repo dışındaydı.
 
 **Test durumu (v1)**
 Bu adımda kod değişmedi. `uv run pytest -m "not slow"` 142/142 geçti (2 `slow` test çalıştırılmadı);
 `ruff check` ve `ruff format --check` temiz. 50 kartın hepsi parser ile hatasız okundu.
 
 **Bilinen sınırlar**
-- v1 kartları ve EVALUATION.md repodayken aynı projelerle yapılacak yeni çıkarma temiz olmaz; oturum
-  bunları görmemeli.
+- Cevap anahtarları repoda olduğu için A, B ve C ile yapılacak yeni çıkarma temiz olmaz; yeni ölçüm yeni
+  proje ister.
+- `.env` hâlâ deneyin ayrı klasörünü (`codestyle-eval-v2`) gösteriyor. MCP sunucusunun bu repodaki
+  `habits/` klasörünü kullanması için iki yol ayarı kaldırılmalı, kartlar `ingest_habits` ile yüklenmeli.
+  `.qdrant_data/` içinde v1 kartları duruyorsa önce silinmeli; v2'de karşılığı olmayan id'ler orada kalır.
 - `strings` yalnız metin sabitlerini görür; değişkende tutulan biçim metinleri sayılmaz.
 - Confidence tablosunun eşikleri deneyle bulunmadı.
 
 **Kalanlar**
-- v2 ile çıkarma ve yeniden ölçme.
-- Küçük bir açık kaynak projeyle deneme (karar 26).
-- Aynı görevin `write-in-my-style` ile ve onsuz yapılıp karşılaştırılması.
-- README: diyagram, kullanım, demo senaryosu.
+- Küçük bir açık kaynak projeyle deneme (karar 26); yapılmadı.
+- README: demo senaryosu.
 
 **Commit önerisi**
-- EN: `feat: prepare v2 habit extraction with string metrics, confidence table and counter-example search`
-- TR: "feat: metin metrikleri, confidence tablosu ve karşı örnek aramasıyla alışkanlık çıkarmanın v2'sini hazırla"
+- EN: `docs: add v2, project-c and code-writing evaluation results with evidence`
+- TR: "docs: v2, project-c ve kod yazma deneylerinin sonuçlarını kanıtlarıyla ekle"
 
 ---
 

@@ -1,30 +1,31 @@
 ---
 id: patterns-002
 category: patterns
-title: Compare with None explicitly
+title: Read dictionary values with square brackets
 confidence: 0.9
-evidence_count: 19
+evidence_count: 43
 source_repo: project-b
 ---
 ## Rule
-Check the outcome of a call that may fail with `is not None` before using it. Do not rely on truthiness, because values such as 0 are valid results.
+Read dictionary values with square brackets, never with `.get()`. If a key given by the user may be missing, catch the `KeyError`.
 
 ## Example
 ```python
-fine = loans.returnBook(library, options.bookId, options.memberId, today)
-# zero is a valid fine
-if fine is not None:
+    try:
+        result = library['books'][bookId]
+    except KeyError:
 ```
 
 ## Counter-example
 ```python
-if fine:
+result = library['books'].get(bookId)
 ```
 
 ## Evidence
-- cli.py:68
-- cli.py:39
-- fines.py:37
-- loans.py:41
-- loans.py:87
-- 19 of 19 checks of a possibly missing result; 0 use truthiness
+- books.py:22
+- members.py:19
+- fines.py:21
+- cli.py:42
+- storage.py:18
+- 43 of 43 reads of a dictionary value by a fixed key
+- Exceptions: none found in all 6 source files

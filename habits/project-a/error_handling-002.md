@@ -1,33 +1,29 @@
 ---
 id: error_handling-002
 category: error_handling
-title: Derive all exceptions from one project base class
-confidence: 0.9
-evidence_count: 7
+title: Raise specific project exceptions
+confidence: 0.7
+evidence_count: 14
 source_repo: project-a
 ---
 ## Rule
-Keep the exceptions in a module `errors.py`. Define one base class for the project and derive one small class per failure kind from it, with an `Error` suffix and only a docstring as body.
+Report a failure by raising the specific project exception for it. Do not raise built-in exceptions such as `ValueError`, and do not return `None` or a flag to signal failure.
 
 ## Example
 ```python
-class LibraryError(Exception):
-    """Base class of every library error."""
-
-
-class InvalidValueError(LibraryError):
-    """A given value is empty, malformed or out of range."""
+raise BookNotFoundError(f"Book {book_id} does not exist")
 ```
 
 ## Counter-example
 ```python
-raise ValueError("Book not found")
+raise ValueError("unknown book")
 ```
 
 ## Evidence
-- errors.py:8
-- errors.py:12
-- errors.py:16
-- errors.py:24
-- errors.py:32
-- 7 of 7 specific exceptions derive from the base class at errors.py:4; all 14 raise statements use them
+- catalog.py:58
+- catalog.py:101
+- cli.py:28
+- lending.py:24
+- storage.py:53
+- 14 of 14 `raise` statements
+- Exceptions: none found in the 6 source modules

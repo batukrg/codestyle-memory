@@ -1,13 +1,13 @@
 ---
 id: patterns-004
 category: patterns
-title: Write increments out in full
-confidence: 0.9
+title: Write out additions instead of using +=
+confidence: 0.6
 evidence_count: 3
 source_repo: project-b
 ---
 ## Rule
-Write `result = result + value` instead of the augmented form `result += value`.
+Update a number by writing the variable again (`result = result + 1`), never with `+=` or `-=`.
 
 ## Example
 ```python
@@ -20,7 +20,8 @@ result += loanFine
 ```
 
 ## Evidence
-- fines.py:53
 - books.py:34
+- fines.py:53
 - loans.py:31
-- 3 of 3 increments; 0 augmented assignments
+- 3 of 3 places that update a number
+- Exceptions: none found in all 6 source files

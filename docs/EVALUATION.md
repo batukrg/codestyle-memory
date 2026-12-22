@@ -1,23 +1,48 @@
 # Değerlendirme
 
-`extract-coding-habits` skill'i bir projenin kod stilini ne kadar doğru buluyor? Bu belge ilk deneyi (v1)
-anlatır.
+Bu belge iki soruyu ölçer:
 
-**Kısa sonuç (v1, 2026-12-22):** Skill, project-a'da 10 üzerinden **8,5**, project-b'de **9,5** puan aldı.
-Hiçbir kural tamamen kaçırılmadı. Kartların project-a'da %28'i, project-b'de %12'si yanlış sayıldı.
-A5 kuralının sonucu skill'deki örnek karttan etkilenmiş olabilir (bkz. [Örnek kart sızıntısı](#örnek-kart-sızıntısı-a5)).
+1. `extract-coding-habits` skill'i bir projenin kod stilini ne kadar doğru buluyor?
+2. `write-in-my-style` skill'iyle yazılan kod bu stile uyuyor mu?
+
+**Kısa sonuç (2026-12-22):**
+
+| Çıkarma | project-a v1 | project-a v2 | project-b v1 | project-b v2 | project-c v2 |
+|---|---|---|---|---|---|
+| Bulma puanı (/10) | 8,5 | 10 | 9,5 | 10 | 10 |
+| Yanlış kart | 7/25 (%28) | 6/51 (%11,8) | 3/25 (%12) | 5/50 (%10,0) | 10/54 (%18,5) |
+
+| Yazma | A kurallarına uyum | B kurallarına uyum |
+|---|---|---|
+| Skill'siz | 6/10 | 0/10 |
+| A kartlarıyla | 10/10 | 0/10 |
+| B kartlarıyla | 0/10 | 9/10 |
+
+Bu rakamlar küçük ve sentetik bir örneklemden, her deneme bir kez çalıştırılarak elde edildi. **v1 ile
+v2'nin yanlış kart oranları doğrudan karşılaştırılamaz**, çünkü farklı yorumla hesaplandılar. Rakamları
+kullanmadan önce [Genel sınırlılıklar](#genel-sınırlılıklar) bölümü okunmalıdır.
+
+Kanıtlar (cevap anahtarları, ayrıntılı puanlamalar, örnek projeler, v1 kartları, yazılan kod)
+[`evaluation/`](../evaluation/README.md) klasöründe, v2 kartları `habits/` altındadır. Bütün denemeler
+Opus 5.6 (medium) ile yapıldı.
+
+# Deney 1: Çıkarma, v1 (project-a ve project-b)
+
+Skill, project-a'da 10 üzerinden **8,5**, project-b'de **9,5** puan aldı. Hiçbir kural tamamen
+kaçırılmadı. Kartların project-a'da %28'i, project-b'de %12'si yanlış sayıldı. A5 kuralının sonucu
+skill'deki örnek karttan etkilenmiş olabilir (bkz. [Örnek kart sızıntısı](#örnek-kart-sızıntısı-a5)).
 
 ## Deneyin kurulumu
 
 - **Projeler:** Aynı konuda (kütüphane yönetimi) iki küçük sentetik Python projesi. Stilleri bilerek
-  zıt yazıldı. Her birinde 6 kaynak modül ve testler var. Konum: `C:\SchoolProjects\codestyle-demo\`.
+  zıt yazıldı. Her birinde 6 kaynak modül ve testler var. Konum: `evaluation/projects/`.
 - **Cevap anahtarı:** Her proje için önceden yazılmış 10 stil kuralı (A1-A10, B1-B10) ve puanlama
-  ölçütleri. Bu repoda **bulunmaz**; konumu `C:\SchoolProjects\codestyle-answer-key\answer-key.md`.
-  Ayrıntılı puanlama aynı klasördeki `results.md` dosyasındadır.
+  ölçütleri: `evaluation/answer-keys/answer-key.md`. Deneyler sırasında repo dışında tutuldu, bittikten
+  sonra eklendi (karar 36). Ayrıntılı puanlama: `evaluation/results/results.md`.
 - **Çıkarma:** Kartlar, `extract-coding-habits` skill'inin `cde8808` commit'indeki hâliyle çıkarıldı.
   Plana göre bu iş, anahtarı görmeyen temiz bir oturumda yapılır (karar 26).
-- **Çıktı:** Proje başına 25 kart: `habits/project-a/` ve `habits/project-b/`. Kartlar v1'in kanıtıdır,
-  sonradan düzeltilmez.
+- **Çıktı:** Proje başına 25 kart: `evaluation/v1-cards/project-a/` ve `project-b/`. Kartlar v1'in
+  kanıtıdır, sonradan düzeltilmez.
 
 ## Puanlama yöntemi
 
@@ -111,7 +136,7 @@ hepsini sayar.
 
 Güven değeri bu 3 hatayı ayırt etmiyor: güvenleri 0,8-0,9, yani doğru kartlarla aynı düzeyde.
 
-## Sınırlılıklar
+## v1 sınırlılıkları
 
 ### Örnek kart sızıntısı (A5)
 
@@ -142,20 +167,18 @@ return ve dataclass'ı örnek veriyor.
   A8 ve A9'daki kararlara göre project-a'nın makul aralığı 8,0-9,0'dır.
 - **Karşılaştırma yok:** Skill olmadan, düz bir istemle kaç kuralın bulunacağı ölçülmedi. Puanın ne
   kadarının skill'den geldiği söylenemez.
-- **Yalnız çıkarma ölçüldü:** Kartların, yazılan kodu gerçekten bu stile yaklaştırıp yaklaştırmadığı
-  (`write-in-my-style`) henüz denenmedi.
-- **Sürüm takibi yok:** Demo projeleri ve cevap anahtarı git deposu değil. Değişirlerse v1'in satır
-  numaraları ve puanları doğrulanamaz.
+- **Sürüm takibi sonradan başladı:** Demo projeleri ve cevap anahtarı deneyler sırasında git'te değildi;
+  repoya deneylerden sonra kopyalandı.
 - **Aynı projelerle tekrar temiz olmaz:** Skill, kart klasöründe eski kart bulursa önce onları okuyor. Bu
   belge de anahtardaki bazı kuralları anlatıyor. Ayrıca v1 sonuçlarına göre düzeltilen bir skill'in aynı
   projelerde iyileşmesi, genel olarak iyileştiğini göstermez. Sonraki ölçümde çıkarma oturumu bu
   belgeyi ve v1 kartlarını görmemeli, mümkünse yeni projeler de kullanılmalıdır.
 
-## v2 hazırlığı
+## v2 için yapılan değişiklikler
 
-v1 bulgularına göre skill ve `analyze_metrics` değiştirildi (2026-12-22). **v2 ile henüz kart
-çıkarılmadı; aşağıdakilerin sonucu iyileştirdiği ölçülmedi.** Yukarıdaki skill açıklamaları v1'e
-(`cde8808`) aittir.
+v1 bulgularına göre skill ve `analyze_metrics` değiştirildi (`e018e30`). Yukarıdaki skill açıklamaları
+v1'e (`cde8808`) aittir. Değişikliklerin etkisi tek tek ölçülmedi; aşağıdaki deneyler hepsini birlikte
+sınar.
 
 | v1 bulgusu | v2'deki değişiklik | Karar |
 |---|---|---|
@@ -169,3 +192,121 @@ v1 bulgularına göre skill ve `analyze_metrics` değiştirildi (2026-12-22). **
 
 Değişiklikler genel tutuldu ve hazırlanırken cevap anahtarı açılmadı. Ancak bu belgedeki v1 bulguları
 biliniyordu; bu yüzden aynı projelerde görülecek bir iyileşme tek başına kanıt sayılmaz.
+
+# Deney 2: Çıkarma, v2 (project-a ve project-b)
+
+Aynı projeler ve değiştirilmemiş cevap anahtarıyla tekrarlandı. Ayrıntılar:
+`evaluation/results/results-v2.md`; kartlar: `habits/project-a/`, `habits/project-b/`.
+
+| Ölçü | project-a v1 | project-a v2 | project-b v1 | project-b v2 |
+|---|---|---|---|---|
+| Bulundu / kısmen / kaçırıldı | 7 / 3 / 0 | 10 / 0 / 0 | 9 / 1 / 0 | 10 / 0 / 0 |
+| **Bulma puanı (/10)** | **8,5** | **10** | **9,5** | **10** |
+| Toplam kart | 25 | 51 | 25 | 50 |
+| Anahtarla eşleşen kart | 12 | 15 | 14 | 15 |
+| Yanlış kart | 7 | 6 | 3 | 5 |
+| Ek doğru kart | 6 | 29 | 8 | 30 |
+| Tekrar kart | 0 | 1 | 0 | 0 |
+| **Yanlış kart oranı** | **%28** | **%11,8** | **%12** | **%10,0** |
+
+v1'de kısmen bulunan dört kuralın (A1, A8, A9, B7) dördü de v2'de kendi kartında yazıyor. Bedeli, kart
+sayısının iki katına çıkması; artışın çoğu ek doğru kartlardan geliyor.
+
+### Yanlış kart oranı düştü mü?
+
+Bu verilerle **söylenemez**. v1 puanlaması kartın kendi yazdığı istisnayı karşı örnek saydı, v2 puanlaması
+saymadı. İki sürüme aynı yorum uygulanınca:
+
+| Kartta yazılı istisna | project-a v1 | project-a v2 | project-b v1 | project-b v2 |
+|---|---|---|---|---|
+| Karşı örnek sayılır (v1'in yorumu) | %28 | %15,7 | %12 | %18 |
+| Karşı örnek sayılmaz (v2'nin yorumu) | %12 | %11,8 | %8 | %10 |
+
+project-a'da ilk yorumda belirgin düşüş var, ikincisinde oran neredeyse aynı. project-b'de iki yorumda da
+oran yükseliyor. Resmi rakamlar üstteki tablodakilerdir; v1'in ikinci satırdaki oranları kartlar yeniden
+okunmadan hesaplandığı için yaklaşıktır.
+
+### v2'nin yanlış kartları
+
+| Neden | project-a | project-b |
+|---|---|---|
+| 3'ten az yerde görünüyor | 2 | 3 |
+| Kartın yazmadığı bir karşı örnek var | 4 | 2 |
+
+Karşı örnekli 6 kartın ana fikri doğru; yanlış olan bir yan talimat ya da yazılmamış bir istisna. Yani v2'ye
+eklenen karşı örnek araması bu hataları azaltmayı hedefliyordu ama bitirmedi.
+
+# Deney 3: Yeni proje ve tuzaklar (project-c)
+
+v2, A ve B'nin sonuçlarına bakılarak düzeltildiği için üçüncü bir proje yazıldı: kişisel harcama takibi.
+Kuralları daha az yaygın seçildi; örneğin `(değer, hata)` ikilisi döndürmek, test adında çift alt çizgi,
+`str.format`. Skill bu projeden önce kesinleşmişti. Ayrıntılar: `evaluation/results/results-c.md`;
+kartlar: `habits/project-c/`.
+
+| Ölçü | project-c |
+|---|---|
+| Bulundu / kısmen / kaçırıldı | 10 / 0 / 0 |
+| **Bulma puanı (/10)** | **10** |
+| Toplam kart | 54 |
+| Anahtarla eşleşen kart | 12 |
+| Yanlış kart | 10 |
+| Ek doğru kart | 28 |
+| Tekrar kart | 4 |
+| **Yanlış kart oranı** | **%18,5** |
+
+Yanlış kart oranı v2'nin yorumuyla hesaplandı. 10 yanlış kartın 6'sı 3'ten az yerde görünen davranışları
+anlatıyor; kodla çelişmiyorlar ve güvenleri 0,3. Kalan 4'ünde kartın yazmadığı bir karşı örnek var.
+
+### Tuzaklar
+
+Projeye, belirgin tercih olmayan iki konu bilerek kondu. Doğru davranış kural çıkarmamaktır.
+
+| Tuzak | Koddaki dağılım | Sonuç |
+|---|---|---|
+| T1: tek ya da çift tırnak | 80 tek, 83 çift | Düşmedi; tercih söyleyen kart yok |
+| T2: `Optional[X]` ya da `X \| None` | 17'ye 17 | Düşmedi; tercih söyleyen kart yok |
+
+Dağılımlar neredeyse eşit olduğu için bunlar kolay tuzaklardır. %60-70 gibi zayıf bir çoğunlukta ne olacağı
+denenmedi. Skill iki konuda "karışık kullanılıyor" diye bir kart da yazmadı; kod yazan asistan belirsizliği
+kartlardan öğrenemez.
+
+# Deney 4: Stile uygun kod yazma
+
+Film izleme listesi modülü üç kez yazdırıldı: skill'siz, A kartlarıyla ve B kartlarıyla. Çıktılar
+`p1`-`p3` adıyla, hangisinin hangisi olduğu söylenmeden puanlandı. Her çıktı 20 kuralın hepsiyle
+karşılaştırıldı: kural her yerde uygulanmışsa 1, karşı örnek varsa ya da yarısı sağlanıyorsa 0,5, yoksa 0.
+Ayrıntılar: `evaluation/results/results-write.md`; kod: `evaluation/written-code/`.
+
+| Kör ad | Koşul | A uyumu | B uyumu |
+|---|---|---|---|
+| p2 | Skill'siz | 6/10 | 0/10 |
+| p3 | A kartlarıyla | **10/10** | 0/10 |
+| p1 | B kartlarıyla | 0/10 | **9/10** |
+
+- Skill'siz kod zaten A'ya yakın: A'nın kuralları yaygın Python tercihleridir. A'daki kazanç bu yüzden
+  küçük (6'dan 10'a).
+- Asıl kanıt B'dir: modelin kendiliğinden hiç uymadığı bir stile uyum 0'dan 9'a çıktı.
+- B'de yarım kalan iki kural: B4 (iki hata print edilmeden yutuluyor) ve B7 (`os.path` yalnız testlerde).
+- Kod yalnız okunarak puanlandı, çalıştırılmadı. Bu deney stili ölçer, kodun doğruluğunu ölçmez.
+
+# Genel sınırlılıklar
+
+- **v2, A ve B'ye bakılarak düzeltildi.** v1'in bu projelerdeki eksikleri bilinerek değiştirilen bir skill'in
+  aynı projelerde 10 alması, genel olarak iyileştiğini göstermez. Daha bağımsız ölçüm project-c'dir.
+- **project-c de tam bağımsız değil.** C'yi yazan oturum A ve B kurallarının özetini gördü; kurallar
+  bunlardan etkilenmiş olabilir. Ayrıca C, v1 ile ölçülmedi; C'deki 10 puanın v2 değişikliklerinden geldiği
+  söylenemez.
+- **Yanlış kart oranları farklı yorumla hesaplandı.** v1, kartta yazılı istisnayı karşı örnek saydı; v2 ve C
+  saymadı. %28 ile %11,8 doğrudan karşılaştırılamaz.
+- **Her deneme tek sefer yapıldı.** Sonuçların tekrarda ne kadar değiştiği bilinmiyor; küçük farklar rastlantı
+  olabilir.
+- **Örnek projeleri de puanlamayı da Claude yaptı.** Aynı model ailesi kodu yazdı, kartları çıkardı ve
+  puanladı; ortak eğilimler sonucu olduğundan iyi gösterebilir. Bağımsız bir insan puanlaması yok.
+- **Kör puanlamanın sınırı:** Adlar gizliydi, ama kodun stili hangi kartların kullanıldığını belli eder.
+- **Karşılaştırma eksik:** Çıkarma, skill olmadan düz bir istemle denenmedi. Yazma deneyinde de skill, stil
+  kurallarının doğrudan isteme yazılmasıyla karşılaştırılmadı.
+- **Ölçek doldu:** v2 üç projede de 10/10 aldı; bu ölçek daha iyi bir skill'i artık ayırt edemez.
+- **Küçük, sentetik ve yalnız Python:** Üç küçük proje, 30 kural ve tek bir yazma görevi. Kurallara tutarlı
+  uyacak biçimde yazıldılar; gerçek, düzensiz kodla deneme (karar 26) yapılmadı.
+- **Yorum payı:** Bazı kararlar tartışmaya açık; her sonuç dosyası bunları ya da kullandığı yorumu yazıyor.
+  Örneğin C'de sıkı uygulanan bir ölçüt gevşetilse yanlış kart 10 yerine 7 olurdu.

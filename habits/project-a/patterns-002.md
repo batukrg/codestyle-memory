@@ -1,28 +1,29 @@
 ---
 id: patterns-002
 category: patterns
-title: Return updated copies instead of mutating state
-confidence: 0.9
-evidence_count: 5
+title: Write types with built-in generics and the pipe
+confidence: 0.7
+evidence_count: 14
 source_repo: project-a
 ---
 ## Rule
-Write state changes as functions that take the current object and return a new one built with `dataclasses.replace`, extending collections by tuple unpacking. Never modify an argument.
+Use built-in generics such as `tuple[Loan, ...]` and `dict[str, Any]`, and write optional types as `X | None`. Do not use `Optional`, `Union`, `List` or `Dict` from `typing`.
 
 ## Example
 ```python
-    return replace(library, books=(*library.books, book))
+returned_on: date | None = None
 ```
 
 ## Counter-example
 ```python
-    library.books.append(book)
+returned_on: Optional[date] = None
 ```
 
 ## Evidence
-- catalog.py:61
-- catalog.py:82
-- lending.py:159
-- lending.py:178
-- lending.py:180
-- 5 of 5 record updates; no mutating call on a record or collection
+- cli.py:22
+- cli.py:102
+- lending.py:70
+- models.py:32
+- storage.py:19
+- 14 of 14 generic or optional types
+- Exceptions: none found in the 6 source modules
