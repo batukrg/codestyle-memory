@@ -47,7 +47,7 @@ skill'deki örnek karttan etkilenmiş olabilir (bkz. [Örnek kart sızıntısı]
 - **Cevap anahtarı:** Her proje için önceden yazılmış 10 stil kuralı (A1-A10, B1-B10) ve puanlama
   ölçütleri: `evaluation/answer-keys/answer-key.md`. Deneyler sırasında repo dışında tutuldu, bittikten
   sonra eklendi (karar 36). Ayrıntılı puanlama: `evaluation/results/results.md`.
-- **Çıkarma:** Kartlar, `extract-coding-habits` skill'inin `cde8808` commit'indeki hâliyle çıkarıldı.
+- **Çıkarma:** Kartlar, `extract-coding-habits` skill'inin `cd057a2` commit'indeki hâliyle çıkarıldı.
   Plana göre bu iş, anahtarı görmeyen temiz bir oturumda yapılır (karar 26).
 - **Çıktı:** Proje başına 25 kart: `evaluation/v1-cards/project-a/` ve `project-b/`. Kartlar v1'in
   kanıtıdır, sonradan düzeltilmez.
@@ -184,8 +184,8 @@ return ve dataclass'ı örnek veriyor.
 
 ## v2 için yapılan değişiklikler
 
-v1 bulgularına göre skill ve `analyze_metrics` değiştirildi (`e018e30`). Yukarıdaki skill açıklamaları
-v1'e (`cde8808`) aittir. Değişikliklerin etkisi tek tek ölçülmedi; aşağıdaki deneyler hepsini birlikte
+v1 bulgularına göre skill ve `analyze_metrics` değiştirildi (`20f03f7`). Yukarıdaki skill açıklamaları
+v1'e (`cd057a2`) aittir. Değişikliklerin etkisi tek tek ölçülmedi; aşağıdaki deneyler hepsini birlikte
 sınar.
 
 | v1 bulgusu | v2'deki değişiklik | Karar |

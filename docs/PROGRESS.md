@@ -1,7 +1,7 @@
 # İlerleme
 
 **Şu an: planlanan bütün aşamalar (0-6) bitti; başka bilgisayara kurulum hazırlandı.**
-Sıradaki: commit ve push, sonra repoyu public yapmak (şu an private; hoca ancak o zaman klonlayabilir). Olası devam işleri: [Gelecekte yapılabilecekler](#gelecekte-yapılabilecekler).
+Sıradaki: yeniden yazılan geçmişi GitHub'a göndermek, sonra repoyu public yapmak (şu an private; hoca ancak o zaman klonlayabilir). Olası devam işleri: [Gelecekte yapılabilecekler](#gelecekte-yapılabilecekler).
 
 **Çalışan kurulum:** MCP sunucusu Docker'daki Qdrant'ı (`codestyle-qdrant`, `127.0.0.1:6333`) ve bu repodaki
 `habits/` klasörünü kullanıyor. Veritabanında 218 kart var: project-a 51, project-b 50, project-c 54,
@@ -27,8 +27,10 @@ tinydb 63.
 - `scripts/demo_search.py` ve `tests/test_demo_search.py` (7 test); `pyproject.toml`: `scripts` klasörü
   pytest yoluna ve ruff `src` listesine eklendi.
 - Public öncesi tarama (13 commit, desen aramasıyla): şifre, anahtar, `.env` ve `C:\Users\...` yolu yok.
-  Commit'lerin yazar bilgisinde ad ve kişisel e-posta var; bazı belgelerde `C:\SchoolProjects\...` yolları
-  geçiyor. Geçmiş değiştirilmedi.
+  Bazı belgelerde `C:\SchoolProjects\...` yolları geçiyor.
+- Commit'lerdeki kişisel e-posta, `git-filter-repo` ile GitHub'ın `noreply` adresine çevrildi. 14 commit'in
+  hash'i değişti; dosyalar, tarihler ve mesajlar aynı. `EVALUATION.md`'deki iki hash güncellendi. Yeniden
+  yazma öncesinin yedeği repo dışında (`codestyle-memory-yedek.bundle`); eski e-postayı içerir, paylaşılmaz.
 
 **Test durumu**
 GitHub'dan alınan temiz klonda (yeni dosyalar kopyalanarak, boş model önbelleğiyle, `.env` olmadan):
